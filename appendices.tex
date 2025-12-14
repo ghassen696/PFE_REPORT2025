@@ -1,0 +1,165 @@
+% appendices.tex
+% -------------------------------------------------
+% Appendices for the thesis – keep this file separate
+% -------------------------------------------------
+
+\chapter{Event Schema Specification}
+\label{appendix:event-schema}
+\begin{minted}[frame=lines,
+               fontsize=\footnotesize,
+               breaklines,
+               linenos,
+               bgcolor=gray!5]{json}
+[
+  {
+    "timestamp": "2025-10-04T16:31:58.995632",
+    "event": "consent given to keylogger",
+    "employee_id": "G50047910-****",
+    "session_id": "07551852-4f3f-4333-882a-226d0a1d5260",
+    "seq_num": 1
+  },
+  {
+    "timestamp": "2025-10-04T16:31:59.437178",
+    "event": "heartbeat",
+    "employee_id": "G50047910-****",
+    "status": "alive",
+    "seq_num": 2
+  },
+  {
+    "timestamp": "2025-10-04T16:32:04.827910",
+    "event": "keystrokes",
+    "window": "kpi_router.py - HuaweiESI - Visual Studio Code",
+    "application": "Code.exe",
+    "control": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+    "text": "<shift>Hello word;",
+    "employee_id": "G50047910-****",
+    "session_id": "07551852-4f3f-4333-882a-226d0a1d5260",
+    "seq_num": 3
+  },
+  {
+    "timestamp": "2025-10-04T16:32:24.427954",
+    "event": "window_switch",
+    "window": "auth.py - HuaweiESI - Visual Studio Code",
+    "application": "Code.exe",
+    "control": "",
+    "text": "",
+    "employee_id": "G50047910-****",
+    "session_id": "07551852-4f3f-4333-882a-226d0a1d5260",
+    "seq_num": 4
+  }
+]
+\end{minted}
+
+\chapter{Full Summarization Prompt}
+\label{appendix:llm-prompts}
+\begin{minted}[breaklines, fontsize=\small, frame=lines, bgcolor=gray!5]{python}
+prompt = f"""You are an AI work analyst. Summarize the employee's work activities below.
+
+Employee: {employee_id}
+Date: {date_part}
+
+Activity Logs (each line shows [Category] action):
+{joined_text}
+
+Previous batch context: {prev_ctx}
+
+Categories present in this batch: {categories_str}
+
+Your task:
+1. Write ONE factual summary sentence about key accomplishments
+2. Group specific actions by their category (use the categories listed above)
+3. Extract SPECIFIC actions from the logs (mention actual files, tools, commands)
+4. Provide 3 insights about work patterns (focus, efficiency, collaboration, etc.)
+
+Critical rules:
+- Use categories EXACTLY as shown above
+- Extract real details: file names, applications, commands, URLs
+- Do NOT invent actions not in the logs
+- Do NOT copy example text
+- Insights must be about THIS batch, not generic
+
+Return ONLY this JSON structure:
+{{
+  "date": "{date_part}",
+  "employee_id": "{employee_id}",
+  "summary": "<factual sentence about this work session>",
+  "activities": {{
+    "<category from list>": ["<specific action from logs>", "<another action>"]
+  }},
+  "insights": ["<observation about focus>", "<observation about efficiency>", "<observation about patterns>"]
+}}
+Now analyze the logs above and return ONLY JSON (no markdown, no extra text):
+"""
+
+\end{minted}
+
+\chapter{Summarization Prompt and Hallucination Example}
+\label{appendix:summarization-prompt}
+\textbf{Prompt Used (before hallucination fix)} \newline
+\begin{minted}[breaklines, fontsize=\small, frame=lines, bgcolor=gray!5]{python}
+prompt = f"""You are an AI work analyst. You have multiple batch summaries from throughout the day. Combine them into ONE coherent daily summary.
+
+Employee: {summaryData.get('employeeId')}
+Date: {summaryData.get('date')}
+
+Categories: {categorieStr}
+
+Batch Summaries Data:
+{inputText}
+
+Your task:
+1. Write ONE comprehensive summary for the entire day.
+2. Merge activities by category in chronological order.
+3. Deduplicate similar actions.
+4. Keep the 3-5 most important insights.
+
+Rules:
+- Use ONLY categories from the list above.
+- Extract real details from the batch data; do NOT invent actions.
+- Remove duplicate actions.
+- Insights should reflect the FULL day.
+"""
+\end{minted}
+
+\textbf{Observed Output with Hallucination} \newline
+Example of hallucinated output influenced by example prompt text :
+
+\begin{minted}[frame=lines,
+               fontsize=\footnotesize,
+               breaklines,
+               linenos,
+               bgcolor=gray!5]{json}
+{ 
+  "date": "2025-10-21",
+  "employee_id": "G50047910-5JjP5",
+  "summary": "Full-day productivity focused on authentication and summarization development, cloud operations, and system maintenance with minimal distractions",
+  "activities": {
+    "Development / Coding": [
+      "Modified auth.py to add JWT token validation",
+      "Fixed login endpoint bug in user_service.py",
+      "Wrote unit tests for authentication module",
+      "Switched to Code (Summarization.py - PFE_Project_LatestV [SSH: 193.95.30.190] - Visual Studio Code)",
+      "Pasted content from unified_pipeline.py into Summarization.py",
+      "Modified test2.py to add second llm summarization pass"
+    ],
+    "Cloud Operations / DevOps": [
+      "Deployed auth service to staging via Jenkins pipeline",
+      "Configured Kubernetes secrets for database credentials",
+      "Switched to chrome (localhost:9200/employee_daily_summaries/_search?pretty=true&size=1000 - Google Chrome)",
+      "Pasted content from unified_pipeline.py into Summarization.py"
+    ],
+    "System Maintenance / Troubleshooting": [
+      "Switched to WindowsTerminal (root@ecs-ai-am: ~)",
+      "Used shortcut: Switch App",
+      "Went idle in Code (test2.py - PFE_Project_LatestV [SSH: 193.95.30.190] - Visual Studio Code)"
+    ]
+  },
+  "insights": [
+    "High focus period of 2.5 hours on authentication feature with minimal interruptions",
+    "Efficient workflow: development → testing → deployment completed in single session",
+    "Good practice of writing tests alongside feature implementation",
+    "Focused on summarization feature for 2.5 hours with minimal interruptions",
+    "Used Elasticsearch and Python for summarization pipeline"
+  ]
+}
+\end{minted}

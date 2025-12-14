@@ -1,0 +1,553 @@
+\chapter{SYSTEM DESIGN AND ARCHITECTURE}
+\lhead{\textbf{CHAPTER 3: SYSTEM DESIGN AND ARCHITECTURE}}
+\label{chap:design}
+\minitoc
+\newpage
+\section*{Introduction}
+This chapter presents the design and architecture of our proposed solution.
+It begins with the identification of system requirements, including actors and constraints, followed by the elaboration of the functional model using UML diagrams. 
+We then detail the project management approach based on Scrum and Kanban, the overall and detailed architecture of the system, and the deployment strategy. 
+Finally, the chosen technologies are justified, along with the measures adopted to ensure security, compliance, and ethical considerations.
+\section{Project Management with Scrum and Kanban}  
+\subsection{Team and Roles}
+\begin{itemize}
+    \item \textbf{Product Owner (PO):} Mr. Rached Abdeljaoued
+    \item \textbf{Scrum Masters (SM):} Mr. Rached Abdeljaoued and Mrs. Hajer Ben Mahmoud
+    \item \textbf{Scrum Team:} Ghassen Gagui (single-member development team)
+\end{itemize}
+
+\subsection{Product Backlog}
+The product backlog is presented in Table~\ref{tab:Product_Backlog}. It follows the format \textit{``As X, I want Y, so that Z.''} and groups features into epics such as data collection, processing, classification, dashboards, and chatbot.
+
+\begin{longtable}{|p{4cm}|p{0.6cm}|p{8.5cm}|p{1.5cm}|p{1.2cm}|}
+\caption{Product Backlog} \label{tab:Product_Backlog} \\ 
+\hline 
+\rowcolor{LightSteelBlue!50} 
+\textbf{Feature / Epic} & \textbf{ID} & \textbf{User Story} & \textbf{Priority} & \textbf{Effort} \\ 
+\hline 
+\endfirsthead 
+\multicolumn{5}{c}{{\bfseries \tablename\ \thetable{} -- continued from previous page}} \\ 
+\hline 
+\rowcolor{LightSteelBlue!50} 
+\textbf{Feature / Epic} & \textbf{ID} & \textbf{User Story} & \textbf{Priority} & \textbf{Effort} \\ 
+\hline 
+\endhead 
+\hline 
+\multicolumn{5}{|r|}{{Continued on next page}} \\ 
+\hline 
+\endfoot 
+\hline 
+\endlastfoot 
+
+\rowcolor{LightGray!30} 
+\textbf{Data Collection} 
+& 1 & As a key logger agent, I want to capture keystrokes, window switches, and copy/paste events, so that all activity is logged. & Must have & 34 \\ 
+\cline{2-5}
+& 2 & As a system, I want to detect idle and pause times, so that productivity gaps are measured. & Must have & 20 \\ 
+\cline{2-5}
+& 3 & As an employee, I want to manually pause activity tracking and choose the pause type and duration, so that breaks (e.g., lunch, personal calls) are not marked as idle. & Must have & 18 \\ 
+\cline{2-5}
+& 4 & As a system, I want to stream captured and labeled events to Kafka in real time, so that the backend can process them. & Must have & 25 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Data Processing (Kafka \& Spark)} 
+& 5 & As a system, I want to consume events from Kafka, so that I can prepare them for analytics. & Must have & 21 \\ 
+\cline{2-5}
+& 6 & As a system, I want to run Spark streaming jobs, so that I can calculate real-time KPIs. & Must have & 30 \\ 
+\cline{2-5}
+& 7 & As a system, I want to run Spark batch jobs at the end of the day, so that I can generate KPIs that cannot be computed in real time. & Must have & 28 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Storage \& Indexing (Elasticsearch)} 
+& 8 & As a system, I want to store raw logs in Elasticsearch, so that historical data is queryable. & Must have & 20 \\ 
+\cline{2-5}
+& 9 & As a system, I want to maintain a real-time KPI index, so that dashboards can show live metrics. & Must have & 22 \\ 
+\cline{2-5}
+& 10 & As a system, I want to maintain an end-of-day KPI index, so that full daily summaries and batch KPIs are available. & Must have & 24 \\ 
+\cline{2-5}
+& 11 & As a system, I want to maintain an employee history index, so that task prediction and performance tracking are supported. & Should have & 18 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Classification \& Insights} 
+& 12 & As a system, I want to classify log events (coding, browsing, documentation), so that activities are categorized. & Must have & 35 \\ 
+\cline{2-5}
+& 13 & As a system, I want to automatically generate daily reports with LLM-based insights at the end of each day, so that admins receive contextual analysis without manual generation. & Must have & 32 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Reporting \& Review} 
+& 14 & As an admin, I want to view daily KPI reports per employee, so that productivity can be evaluated. & Must have & 26 \\ 
+\cline{2-5}
+& 15 & As an employee, I want to view my personal reports and real-time activity events, so that I can track my performance and confirm accurate logging. & Should have & 20 \\ 
+\cline{2-5}
+& 16 & As an employee, I want to request corrections for wrongly detected idle times or missing data due to technical issues, so that my productivity is represented accurately. & Should have & 24 \\ 
+\cline{2-5}
+& 17 & As an admin, I want to review and accept or decline employee correction or day-exclusion requests, so that data integrity and fairness are maintained. & Should have & 22 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{RAG Assistant} 
+& 18 & As an employee or admin, I want to query a chatbot, so that I can better understand Huawei documentation. & Should have & 32 \\ 
+\cline{2-5}
+& 19 & As a system, I want the chatbot to use a knowledge base with RAG, so that responses are context-aware. & Should have & 28 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Frontend (React Dashboard)} 
+& 20 & As an admin, I want to view a real-time dashboard, so that I can monitor activity as it happens. & Must have & 30 \\ 
+\cline{2-5}
+& 21 & As an admin, I want to view batch and daily reports automatically generated, so that I can evaluate summaries efficiently. & Must have & 22 \\ 
+\cline{2-5}
+& 22 & As an admin, I want to see task assignment suggestions, so that workload is distributed effectively. & Should have & 20 \\ 
+\cline{2-5}
+& 23 & As an admin, I want to match completed tasks with logged employee activities, so that I can verify if employees actually worked on assigned tasks. & Should have & 25 \\ 
+\cline{2-5}
+& 24 & As an admin, I want to perform rollups and compare KPI trends, so that I can identify improvement or decline in team performance over time. & Should have & 26 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Backend \& Authentication} 
+& 26 & As a user, I want to log in securely with JWT, so that I can access role-based features. & Must have & 18 \\ 
+\cline{2-5}
+& 27 & As an admin, I want to manage user roles and privileges, so that access levels are controlled. & Should have & 14 \\ 
+\hline 
+
+\rowcolor{LightGray!30} 
+\textbf{Prediction} 
+& 28 & As an admin, I want the system to suggest the most suitable employee for a new task, so that assignments are optimized. & Could have & 38 \\ 
+\hline 
+
+\end{longtable}
+\section{Requirements Capture}
+\subsection{Actors Identification}
+The first step in system design is to identify the main actors who interact with the platform.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.25\textwidth}|p{0.7\textwidth}|}
+        \hline
+       \textbf{Actor} & \textbf{Description} \\
+        \hline
+        Admin & Represents team managers who access dashboards, monitor KPIs, receive productivity insights,access the RAG Assistant, task alignment, and task assistance features \\
+        \hline
+        Employee & Represents members of the Cloud team whose activities are logged and analyzed. Employees also access their personal dashboards and interact with the RAG Assistant. \\
+        \hline
+        System & Backend components (Kafka, Spark Streaming, LLM services, Elasticsearch, Airflow) that process logs, generate KPIs, and produce recommendations. \\
+        \hline
+    \end{tabular}
+    \caption{Actors Identification}
+    \label{tab:actors}
+\end{table}
+\subsection{Functional Requirements Summary}
+\label{subsec:functional-req-summary}
+
+The system must satisfy the following functional requirements derived from the product backlog:
+
+\begin{itemize}
+    \item \textbf{FR-01:} Capture and stream employee activity logs (keystrokes, window switches, clipboard events, idle periods) to Kafka in real-time.
+    \item \textbf{FR-02:} Allow employees to manually pause tracking with categorized pause types (lunch, phone call, etc.).
+    \item \textbf{FR-03:} Process events via Spark Streaming to calculate real-time KPIs (active time, keystroke count, idle detection).
+    \item \textbf{FR-04:} Execute daily batch aggregation jobs to compute end-of-day summaries and productivity scores.
+    \item \textbf{FR-05:} Classify activity logs into predefined categories (Development, Browsing, Cloud Operations, etc.) using LLM-based analysis.
+    \item \textbf{FR-06:} Generate automated daily reports with LLM-based insights summarizing employee activities.
+    \item \textbf{FR-07:} Store raw logs, real-time KPIs, and daily summaries in Elasticsearch for querying and historical analysis.
+    \item \textbf{FR-08:} Provide admin dashboards displaying real-time and batch KPIs, daily reports, and correction request management.
+    \item \textbf{FR-09:} Provide employee dashboards showing personal activity reports and real-time event logs.
+    \item \textbf{FR-10:} Enable employees to request corrections for wrongly detected idle times or missing data.
+    \item \textbf{FR-11:} Allow admins to review and accept/decline employee correction requests.
+    \item \textbf{FR-12:} Implement a RAG-based chatbot to query Huawei Cloud Stack documentation with context-aware responses.
+    \item \textbf{FR-13:} Enforce role-based access control (RBAC) with JWT authentication for admin and employee roles.
+    \item \textbf{FR-14:} Support task assignment suggestions based on employee activity history.
+    \item \textbf{FR-15:} Support task alignment based on employee activity history for admins to see if the employees worked on their designated tasks.
+\end{itemize}
+
+These requirements map directly to the user stories in Table~\ref{tab:Product_Backlog} and are validated through the test cases presented in Chapter~\ref{chap:testing}.
+
+\subsection{Non-functional Requirements}
+Non-functional requirements define the quality attributes the system must satisfy:
+
+\begin{itemize}
+    \item \textbf{Reliability:} The platform must ensure continuous availability and tolerate temporary node failures without data loss.
+    \item \textbf{Security:} Access must be role-based using JWT authentication.
+    \item \textbf{Performance:} Real-time KPIs must be updated with low latency, while batch reports are generated within daily windows.
+    \item \textbf{Scalability:} Kafka and Spark must handle increasing data volumes and additional employees without performance degradation.
+    \item \textbf{Maintainability:} The modular architecture (agent, ingestion, processing, APIs, dashboards) must facilitate debugging and updates.
+    \item \textbf{Extensibility:} The system should allow integration of new ML models or analytics modules.
+    \item \textbf{Usability:} Dashboards and chatbot interfaces must remain user-friendly and intuitive.
+    \item \textbf{Portability:} The agent must run on Windows/Linux, while backend services are deployed using Docker.
+    \item \textbf{Compliance and Ethics:} Employee consent must be ensured.
+\end{itemize}
+
+\subsection{Use Case Model}
+
+To capture the overall system functionality and interactions, we developed a global use case diagram that models the primary behaviors and responsibilities of each actor. This high-level view establishes the foundation for understanding how users interact with the platform's core features, including activity tracking, report management, and chatbot-based assistance.
+
+Figure~\ref{fig:usecase} presents the general use case model, summarizing the essential interactions between the three main actors and the system. The diagram reveals that:
+
+\begin{itemize}
+    \item \textbf{Admins} manage users, review productivity reports, approve or decline correction requests, and leverage the RAG Assistant for documentation queries.
+    \item \textbf{Employees} submit activity data through the keylogger agent, request corrections for misdetected idle times, access personal dashboards, and interact with the RAG Assistant.
+    \item \textbf{The System} orchestrates data processing, real-time KPI aggregation, LLM-based classification, and automated report generation.
+\end{itemize}
+
+This use case model directly supports the functional requirements defined in Section 1.2 and provides traceability to the product backlog user stories presented in Table~\ref{tab:Product_Backlog}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/chap1/useCaseGlobal.png}
+    \caption{General use case model (Admin, Employee, System).}
+    \label{fig:usecase}
+\end{figure}
+
+
+\subsection{Activity Diagrams}
+
+After identifying use cases, the next step is to model the internal workflows of each actor through activity diagrams. These diagrams describe the logical sequence of actions, decision points, and system responses for both the administrator and the employee roles. Activity diagrams provide a dynamic view of system behavior, complementing the static structure presented in use case models.
+
+\subsubsection{Administrator Workflow}
+
+Figure~\ref{fig:admin_activity} illustrates the complete administrative workflow, encompassing multiple operational scenarios within a single diagram. The workflow begins with JWT-based authentication, where the system validates credentials and retrieves the user's role. Upon successful login, the admin is presented with a navigation menu offering 7 primary functions:
+
+\begin{enumerate}
+    \item \textbf{Dashboard Navigation}: Access to real-time and batch KPI dashboards with employee selection and date range filtering
+    \item \textbf{User Management}: Create, update, and delete employee accounts with role assignment
+    \item \textbf{Correction Request Management}: Review employee-submitted requests to convert idle periods to legitimate pauses or exclude entire days from analysis
+    \item \textbf{Task Assistant}: Leverage the AI-powered recommendation engine to match tasks with suitable employees based on historical activity patterns
+\item \textbf{Task Alignment}: Verify whether employees worked on their designated tasks.
+\item \textbf{Daily Reports}: Provide a full view of daily reports and activity classifications.
+    \item \textbf{RAG Assistant Interaction}: Query Huawei Cloud documentation through the retrieval-augmented generation chatbot
+\end{enumerate}
+
+Key decision points include role verification (ensuring admin privileges), date range selection (single day vs. rollup view), and correction request approval logic (accept/decline based on justification validity). The diagram demonstrates how administrative actions trigger backend API calls, Elasticsearch queries, and LLM inference operations.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth, height=0.6\textheight]{images/chap1/adminAct.png}
+    \caption{Admin activity workflow: login, dashboards, corrections, task assignment, RAG Assistant.}
+    \label{fig:admin_activity}
+\end{figure}
+
+\subsubsection{Employee Workflow}
+
+Figure~\ref{fig:employee_activity} depicts the employee's operational flow, emphasizing privacy-preserving mechanisms and self-service features. The workflow is divided into three main phases:
+
+\begin{enumerate}
+    \item \textbf{Consent and Setup Phase}: Before any monitoring begins, the employee must explicitly grant consent through a dialog box. This consent is logged with a timestamp and cannot be bypassed. The keylogger agent then initializes and begins capturing activity events.
+    
+    \item \textbf{Activity Logging Phase}: During regular work, the system continuously captures keystrokes, window switches, and clipboard events while automatically detecting idle periods. Employees retain control through manual pause functionality, allowing them to categorize breaks (lunch, meeting, phone call, personal) without being marked as idle. Sensitive fields (password boxes, authentication dialogs) are automatically excluded from logging.
+    
+    \item \textbf{Review and Correction Phase}: Employees access personal dashboards to view their activity logs. If they identify incorrectly detected idle times or encounter technical issues (e.g., keylogger disconnection), they can submit correction requests with justifications. Employees also interact with the RAG Assistant to query documentation and improve their understanding of Huawei Cloud services.
+\end{enumerate}
+
+The diagram highlights privacy safeguards including consent management, sensitive field masking, and transparent data access. All employee actions are designed to be reversible and auditable, ensuring trust in the monitoring system.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth, height=0.6\textheight]{images/chap1/eactivityDiagram.png}
+    \caption{Employee workflow: consent, logging, pause, review, RAG Assistant (privacy safeguards).}
+    \label{fig:employee_activity}
+\end{figure}
+
+These activity diagrams provide a comprehensive view of user interactions and system responses, serving as a blueprint for the detailed design presented in Section~\ref{sec:detailed-design}.
+
+
+
+
+\subsection{Logical Architecture}
+
+Once the functional behavior was modeled through use cases and activity diagrams, we translated these requirements into a high-level architectural structure. The logical architecture emphasizes the separation of concerns across five distinct layers, ensuring modularity, scalability, and maintainability in the system design. This layered approach follows established software engineering principles, where each layer has well-defined responsibilities and communicates through standardized interfaces.
+
+The five architectural layers are:
+
+\begin{itemize}
+    \item \textbf{Data Collection Layer:} Keylogger agents installed on employee workstations capture activity data (keystrokes, window switches, clipboard events, idle periods) with explicit user consent. Events are enriched with metadata (timestamps, employee IDs, session identifiers) and transmitted to the processing layer via Apache Kafka's publish-subscribe messaging system.
+    
+    \item \textbf{Processing Layer:} This layer implements a dual-mode architecture combining real-time and batch processing:
+    \begin{itemize}
+        \item \textit{Real-time processing}: Spark Structured Streaming consumes Kafka events and computes instantaneous KPIs (active minutes, keystroke rate, idle detection) with sub-10-second latency
+        \item \textit{Batch processing}: Daily aggregation jobs executed by Apache Airflow compute comprehensive metrics requiring full-day context (productivity scores, focus ratios, context-switching rates)
+    \end{itemize}
+    
+    \item \textbf{Storage Layer:} Elasticsearch serves as the unified data store, maintaining multiple indices:
+    \begin{itemize}
+        \item \textit{employee\_activity}: Raw event logs with full-text search capabilities
+        \item \textit{employee\_kpi\_daily}: Real-time KPI summaries updated continuously
+        \item \textit{employee\_kpi\_summary}: Daily batch-aggregated metrics with productivity scores
+        \item \textit{employee\_classifications}: LLM-categorized activity chunks with embeddings
+        \item \textit{employee\_daily\_summaries}: Narrative daily reports generated by LLMs
+        \item \textit{employee\_history}: Historical performance profiles for task recommendation
+    \end{itemize}
+    
+    \item \textbf{Intelligence Layer:} This layer integrates AI-powered capabilities:
+    \begin{itemize}
+        \item \textit{Activity Classification}: LLaMA 3.2 (8B) deployed via Ollama classifies work chunks into nine semantic categories (Development, Cloud Operations, Research, etc.)
+        \item \textit{Daily Summarization}: Two-stage LLM pipeline generates coherent narrative reports from classified activities
+        \item \textit{Task Recommendation}: Semantic similarity matching between task descriptions and employee history embeddings
+        \item \textit{RAG Assistant}: Retrieval-augmented generation chatbot grounding responses in Huawei Cloud documentation
+    \end{itemize}
+    
+    \item \textbf{Presentation Layer:} React-based dashboards provide role-specific interfaces:
+    \begin{itemize}
+        \item \textit{Admin Dashboard}: Real-time monitoring, batch reports, correction request management, task assignment, user administration
+        \item \textit{Employee Dashboard}: Personal activity logs, KPI metrics, correction request submission, RAG Assistant access
+    \end{itemize}
+    FastAPI backend services expose RESTful endpoints with JWT-based authentication and role-based access control.
+\end{itemize}
+
+Figure~\ref{fig:Logical_architecture} visualizes this layered architecture, with arrows indicating data flow from raw event capture through AI-powered analysis to user-facing visualizations. This structure ensures that modifications to one layer (e.g., upgrading the LLM model) do not require changes to other layers, enhancing system maintainability.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth,height=0.6\textheight]{images/chap1/logarchi.png}
+    \caption{Logical architecture: Data Collection → Processing → Storage → Intelligence → Presentation.}
+    \label{fig:Logical_architecture}
+\end{figure}
+
+\subsection{Deployment Diagram}
+
+To concretize the logical view, a physical deployment diagram was developed to show how services are distributed in the production environment. This representation demonstrates the interconnection of Docker containers, communication networks, and persistence mechanisms in the deployed system. The deployment architecture follows microservices principles, where each component runs in an isolated container with well-defined resource limits and inter-service communication protocols.
+
+Figure~\ref{fig:Physical_Deployment} illustrates the physical deployment architecture, organized into four primary zones:
+
+\begin{enumerate}
+    \item \textbf{Infrastructure Zone}: Core distributed systems running in Docker containers:
+    \begin{itemize}
+        \item \textit{Zookeeper} (port 2181): Coordination service for Kafka cluster management
+        \item \textit{Kafka Broker} (port 9092): Message streaming platform with persistent volume (/var/lib/kafka)
+        \item \textit{Elasticsearch} (port 9200): Document store with persistent volume (/usr/share/elasticsearch/data)
+    \end{itemize}
+    
+    \item \textbf{Processing Zone}: Data transformation and orchestration services:
+    \begin{itemize}
+        \item \textit{Spark Master/Worker}: Structured Streaming jobs for real-time and batch processing
+        \item \textit{Airflow Scheduler/Webserver} (port 8080): DAG-based workflow orchestration with Elasticsearch metadata store
+    \end{itemize}
+    
+    \item \textbf{AI Zone}: Large language model inference services:
+    \begin{itemize}
+        \item \textit{Ollama Server} (port 11434): Local LLM deployment (LLaMA 3.2 8B) with persistent model cache (/root/.ollama)
+        \item \textit{Embedding Service}: Sentence-BERT models for vector generation (integrated with Ollama container)
+    \end{itemize}
+    
+    \item \textbf{Application Zone}: User-facing services:
+    \begin{itemize}
+        \item \textit{FastAPI Backend} (port 8000): RESTful API with JWT authentication
+        \item \textit{React Frontend} (port 3000): Single-page application served via Nginx
+        \item \textit{Keylogger Agent}: Desktop application running on employee workstations (communicates with Kafka via external network)
+    \end{itemize}
+\end{enumerate}
+
+All containers communicate through a dedicated Docker bridge network (\textit{monitoring-net}). Persistent volumes ensure data durability across container restarts, while environment variables and configuration files are managed through Docker Compose. The deployment supports horizontal scaling through Kafka partitioning (10 partitions configured) and Spark worker replication.
+
+Security measures include network isolation (containers cannot access host network directly), JWT token validation at the API gateway. The Ollama LLM server runs on the same host as the backend to minimize inference latency, while sensitive employee data never leaves the organizational infrastructure.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth, height=0.6\textheight]{images/chap1/deploymentdiag.png}
+    \caption{Deployment diagram: Docker services and zones (infrastructure, processing, AI, application).}
+    \label{fig:Physical_Deployment}
+\end{figure}
+
+\section{Detailed Design}
+
+\subsection{Sequence Diagrams}
+\label{sec:detailed-design}
+
+While the previous models focused on static and structural aspects, sequence diagrams illustrate dynamic interactions over time. They clarify message exchanges between components, highlight temporal ordering of operations, and reveal how real-time and batch workflows are executed in practice. Sequence diagrams also expose potential failure points and demonstrate error handling mechanisms.
+
+For this project, we focus on the two most critical workflows to avoid overloading the report while ensuring comprehensive coverage of system behavior:
+
+\begin{enumerate}
+    \item \textbf{Admin Dashboard Interaction}: Demonstrates how administrators authenticate, retrieve employee productivity data, manage correction requests, obtain AI-powered task recommendations, and interact with the RAG Assistant
+    \item \textbf{Employee Keylogger Flow}: Traces the complete end-to-end data pipeline from event capture through Kafka streaming, Spark processing, Elasticsearch indexing, LLM classification, and dashboard visualization
+\end{enumerate}
+
+These diagrams represent the core data flow (keylogger → Kafka → Spark → Elasticsearch → LLM) and primary user interactions (admin operations). Other workflows, such as batch job execution via Airflow or employee correction request submission, follow similar message exchange patterns and are omitted for brevity. The full sequence diagram suite is available in the project's technical documentation repository.
+
+\subsubsection{Admin Dashboard Interaction Sequence}
+
+Figure~\ref{fig:admin-sequence} presents the admin dashboard interaction sequence, decomposed into five operational scenarios that execute independently based on admin navigation choices:
+
+\begin{enumerate}
+    \item \textbf{Authentication Flow}: 
+    \begin{itemize}
+        \item Admin submits credentials (email, password) via React login form
+        \item FastAPI backend validates credentials against Elasticsearch user database
+        \item Upon success, backend generates JWT token with embedded role claim and 24-hour expiration
+        \item Token stored in browser localStorage for subsequent API calls
+        \item Failed authentication returns 401 Unauthorized with error message
+    \end{itemize}
+    
+    \item \textbf{Productivity Data Retrieval}:
+    \begin{itemize}
+        \item Admin selects employee and date range from dashboard filters
+        \item Frontend sends GET request to \texttt{/api/kpi/summary} endpoint with JWT authorization header
+        \item Backend queries Elasticsearch \texttt{employee\_kpi\_summary} index using composite key (employee\_id, date)
+        \item Results include KPI metrics, activity distributions, and productivity scores
+        \item Data rendered in interactive charts using Recharts library
+    \end{itemize}
+    
+    \item \textbf{Correction Request Management}:
+    \begin{itemize}
+        \item Admin retrieves pending correction requests via \texttt{/api/corrections} endpoint
+        \item Each request contains: employee ID, date, idle interval, proposed pause type, justification
+        \item Admin reviews justification and clicks Approve/Decline button
+        \item Backend updates request status and triggers Elasticsearch index.
+    \end{itemize}
+    
+    \item \textbf{Task Assignment Recommendation}:
+    \begin{itemize}
+        \item Admin inputs task description via text field
+        \item Backend generates embedding using Sentence-BERT model (768 dimensions)
+        \item Vector similarity search performed against \texttt{employee\_history} index using cosine similarity
+        \item Multi-factor scoring combines semantic match (50\%), category alignment (25\%), focus score (15\%), recency (10\%)
+        \item Top 10 candidates returned with detailed rationales including dominant categories, skills, and similarity scores
+    \end{itemize}
+    
+    \item \textbf{RAG Assistant Query}:
+    \begin{itemize}
+        \item Admin submits question to chatbot interface
+        \item Backend embeds question and performs vector search on \texttt{html\_chunks} index (Huawei Cloud documentation)
+        \item Top-k=2 chunks retrieved and injected into LLaMA 3.2 prompt as context
+        \item Ollama API generates response with source citations ([1], [2])
+        \item Average response time: 12 seconds (embedding: 0.05s, retrieval: 0.14s, LLM inference: 11.81s)
+    \end{itemize}
+\end{enumerate}
+
+The diagram includes error handling for unauthorized access (401 responses), missing data (404 responses), and LLM service unavailability (503 with fallback to retrieval-only mode).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth, height=0.85\textheight]{images/chap1/adminseq.png}
+    \caption{Admin sequence: auth, KPI retrieval, corrections, recommendations, RAG queries.}
+    \label{fig:admin-sequence}
+\end{figure}
+
+\subsubsection{Employee Keylogger Event Processing Sequence}
+
+Figure~\ref{fig:keylogger-sequence} traces the complete data pipeline from initial event capture on an employee's workstation through final dashboard availability, demonstrating the system's end-to-end latency of under 10 seconds. The sequence unfolds as follows:
+
+\begin{enumerate}
+    \item \textbf{Event Capture Phase}:
+    \begin{itemize}
+        \item Python keylogger agent (using \texttt{pynput} library) captures keystroke event
+        \item Event enriched with metadata: timestamp (ISO 8601), active window title, application name, event type, employee ID, session ID
+        \item Sensitive field detection: if active control matches password patterns, event discarded (privacy safeguard)
+        \item Valid events buffered locally in memory (max 100 events or 10 seconds, whichever comes first)
+    \end{itemize}
+    
+    \item \textbf{Kafka Transmission Phase}:
+    \begin{itemize}
+        \item Buffered events serialized to JSON and sent to Kafka topic \texttt{logs\_event} via asynchronous producer
+        \item Retry logic: 3 attempts with exponential backoff (1s, 2s, 4s) on network failure
+        \item Kafka broker acknowledges receipt and replicates message to follower brokers (replication factor: 2)
+        \item Average transmission latency: 26.8ms (measured over 810 events)
+    \end{itemize}
+    
+    \item \textbf{Spark Structured Streaming Phase}:
+    \begin{itemize}
+        \item Spark consumes Kafka topic with 10-second micro-batch interval
+        \item Schema validation: events deserialized from JSON to structured DataFrame
+        \item Real-time KPI computation: active minutes, keystroke count, idle detection, application usage
+        \item Window functions (lead, lag) calculate time spent per activity using event timestamps
+        \item Average processing latency: 9 seconds per micro-batch
+    \end{itemize}
+    
+    \item \textbf{Elasticsearch Indexing Phase}:
+    \begin{itemize}
+        \item Spark writes processed KPIs to \texttt{employee\_kpi\_daily} index using bulk API
+        \item Composite document ID: \texttt{employee\_id-date} ensures upsert behavior (update existing or insert new)
+        \item Elasticsearch refreshes index (default: 1 second) making data searchable
+        \item Indexing latency: <1 second for typical micro-batch sizes (4-10 events)
+    \end{itemize}
+    
+    \item \textbf{LLM Classification Phase (Async)}:
+    \begin{itemize}
+        \item Separate Airflow DAG triggered at end-of-day (00:00 UTC)
+        \item Fetch all events for target date from Elasticsearch
+        \item Chunk events into 10-minute segments with quality scoring (based on event diversity and count)
+        \item High-quality chunks (score ≥ 0.5) sent to Ollama API for classification
+        \item LLaMA 3.2 (8B) assigns category, confidence, and rationale using structured prompt
+        \item Results stored in \texttt{employee\_classifications} index with embeddings for semantic search
+        \item Average classification time: 14.57 seconds per chunk (parallelized with 6 workers)
+    \end{itemize}
+    
+    \item \textbf{Dashboard Visualization Phase}:
+    \begin{itemize}
+        \item React frontend polls \texttt{/api/kpi/realtime} endpoint every 5 seconds
+        \item Backend queries Elasticsearch for latest KPI data (cached for 3 seconds)
+        \item Charts and metrics update reactively using React state management
+        \item Admin/employee dashboards display synchronized data with <10-second staleness
+    \end{itemize}
+\end{enumerate}
+
+This sequence demonstrates several architectural strengths: (1) asynchronous processing decouples event capture from heavy analytics, (2) retry mechanisms ensure zero data loss under transient failures, (3) micro-batch streaming balances latency and throughput, and (4) LLM classification runs offline to avoid impacting real-time responsiveness.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth, height=0.85\textheight]{images/chap1/keylogger_sequence_diagram.png}
+    \caption{Keylogger event pipeline: capture → Kafka → Spark → Elasticsearch → LLM → dashboard.}
+    \label{fig:keylogger-sequence}
+\end{figure}
+
+
+
+\subsection{Class Diagram}
+Finally, the class diagram defines the domain model underpinning all system components.
+It specifies entities, attributes, and relationships that govern data persistence, user roles, KPIs, and task management.
+showing core entities and relationships: User (Admin/Employee inheritance), ActivityLog, KPI, DailySummary, CorrectionRequest, Task, and EmployeeHistory. Key associations include User-ActivityLog (1-to-many), Employee-CorrectionRequest (1-to-many), and Task-EmployeeHistory (many-to-many for recommendation matching). Attributes include JWT tokens, timestamps, and productivity scores.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth, height=0.6\textheight]{images/chap4/cDmodel.png}
+\caption{Domain model class diagram}
+\label{fig:class}
+\end{figure}
+
+
+
+\section{Technology Choices and Justifications}
+The implementation of the employee analytics platform required selecting technologies that ensure scalability, reliability, and real-time processing capabilities. 
+Each component of the system was carefully chosen based on performance, integration compatibility, and maintainability, as summarized in Table~\ref{tab:tech_choices}.
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3cm}|p{4cm}|p{8cm}|}
+\hline
+\textbf{Component} & \textbf{Technology} & \textbf{Justification} \\ \hline
+Data streaming & Apache Kafka CP 7.0.1 & Reliable distributed event streaming with high throughput. \\ \hline
+Processing & Apache Spark 3.4.1 & Scalable real-time stream and batch processing with structured streaming API. \\ \hline
+Orchestration & Apache Airflow 2.7+ & Workflow scheduling and dependency management with Python DAGs. \\ \hline
+Storage & Elasticsearch 8.14.0 & Optimized for full-text search, log indexing, and real-time analytics. \\ \hline
+Visualization & React 18+ & Interactive dashboards with modern UI and component-based architecture. \\ \hline
+Classification & LLaMA 3.2 (via Ollama) & Lightweight local LLM deployment for privacy-preserving activity classification. \\ \hline
+APIs & FastAPI 0.104+ & Fast, secure, asynchronous backend with automatic OpenAPI documentation. \\ \hline
+Deployment & Docker 24+ & Containerized environment for reproducible multi-service deployment. \\ \hline
+\end{tabular}
+\caption{Technology choices and justifications}
+\label{tab:tech_choices}
+\end{table}
+The chosen technologies collectively provide a robust end-to-end architecture capable of handling continuous data ingestion, 
+stream processing, and interactive visualization. This stack supports both real-time analytics and AI-based classification within 
+a modular, containerized environment.
+
+\section{Security, Ethics, and Compliance}
+\begin{itemize}
+    \item \textbf{Access Control:} Role-based access enforced through JWT.
+    \item \textbf{Consent and Transparency:} Employees must provide explicit consent to monitoring.
+        \item \textbf{Data Protection:} Logs are processed locally and secured within the internal system
+\end{itemize}
+
+\section{Tools and Development Environment}
+\begin{itemize}
+    \item \textbf{Overleaf: } For collaborative report writing in LaTeX.
+    \item \textbf{VSCode: } Python development environments.
+    \item \textbf{Docker: } Container orchestration for Kafka, Spark, Elasticsearch, Kibana, Airflow.
+    \item \textbf{GitHub: } Version control and project management.
+    \item \textbf{Huawei Cloud: } Hosting environment for chatbot knowledge base and deployment.
+\end{itemize}
+
+\section*{Conclusion}
+This chapter defined the system’s requirements, presented the overall and detailed design, and explained the architecture through UML and deployment diagrams. 
+We also detailed the Agile-Scrum project management artifacts and justified the chosen technologies, highlighting compliance and ethical considerations. 
+The next chapter will focus on the implementation of the system and the outcomes of each sprint.

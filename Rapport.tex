@@ -1,0 +1,221 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{lipsum}  
+\usepackage[T1]{fontenc}
+\usepackage[pdftex]{graphicx}
+\usepackage[normalem]{ulem} 
+\usepackage{arabtex}
+\usepackage{utf8}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{setspace}   
+\usepackage{subcaption}
+\usepackage[labelfont=bf]{caption}
+\fboxsep=0.5mm%padding thickness
+\fboxrule=2pt%border thickness
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lscape}
+\usepackage{wrapfig}
+\usepackage[svgnames,dvipsnames,table,xcdraw]{xcolor}
+\usepackage{pifont} 
+\usepackage{diagbox}
+\usepackage{lmodern}
+\usepackage{framed}
+\usepackage{glossaries}
+\usepackage[Conny]{fncychap}
+\ChNameUpperCase \ChNumVar{\Huge}
+\ChTitleUpperCase \ChRuleWidth{3pt}
+\ChNameVar{\centering\Huge\rm\bfseries} \ChTitleVar{\centering\Huge\rm}
+\usepackage{float}
+\usepackage{ulem}
+\usepackage{amsmath}
+\graphicspath{ {./images/} }
+\usepackage{url}
+\usepackage{array}
+
+% FIXED: Use ONLY ONE font family - choose ONE of the following:
+% Option 1: Erewhon (recommended - what you're currently using)
+\usepackage{erewhon}
+\usepackage{cabin}  % for sans-serif if needed
+
+% Option 2: Times (if you prefer Times font, comment out Option 1 and use this)
+% \usepackage{newtxtext,newtxmath}
+
+\usepackage{xspace}
+\usepackage[french]{minitoc}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage[top=2.5cm,bottom=2cm,right=2cm,left=2cm]{geometry}
+\usepackage{changepage}
+%\usepackage{subfig}
+\usepackage{mwe}
+\usepackage{epigraph}
+\usepackage{minted}
+
+% FIXED: Load microtype with safe parameters AFTER fonts
+\usepackage[stretch=10,shrink=10,step=1,final]{microtype}
+
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+
+%%%%********************************************************************
+% fancy quotes
+\definecolor{quotemark}{gray}{0.7}
+\makeatletter
+\def\fquote{%
+    \@ifnextchar[{\fquote@i}{\fquote@i[]}%]
+           }%
+\def\fquote@i[#1]{%
+    \def\tempa{#1}%
+    \@ifnextchar[{\fquote@ii}{\fquote@ii[]}%]
+                 }%
+\def\fquote@ii[#1]{%
+    \def\tempb{#1}%
+    \@ifnextchar[{\fquote@iii}{\fquote@iii[]}%]
+                      }%
+\def\fquote@iii[#1]{%
+    \def\tempc{#1}%
+    \vspace{1em}%
+    \noindent%
+    \begin{list}{}{%
+         \setlength{\leftmargin}{0.1\textwidth}%
+         \setlength{\rightmargin}{0.1\textwidth}%
+                  }%
+         \item[]%
+         \begin{picture}(0,0)%
+         \put(-15,-5){\makebox(0,0){\scalebox{3}{\textcolor{quotemark}{``}}}}%
+         \end{picture}%
+         \begingroup\itshape}%
+%%%%********************************************************************
+\def\endfquote{%
+\endgroup\par%
+\makebox[0pt][l]{%
+\hspace{0.8\textwidth}%
+\begin{picture}(0,0)(0,0)%
+\put(15,15){\makebox(0,0){%
+\scalebox{3}{\color{quotemark}''}}}%
+\end{picture}}%
+\ifx\tempa\empty%
+\else%
+   \ifx\tempc\empty%
+      \hfill\rule{100pt}{0.5pt}\\\mbox{}\hfill\tempa,\ \emph{\tempb}%
+  \else%
+      \hfill\rule{100pt}{0.5pt}\\\mbox{}\hfill\tempa,\ \emph{\tempb},\ \tempc%
+  \fi\fi\par%
+  \vspace{0.5em}%
+\end{list}%
+}%
+\makeatother
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+\setcounter{minitocdepth}{1}
+\mtcsetrules{*}{off}
+\mtcsettitle{minitoc}{}
+\setstretch{1,5}
+\hypersetup{}
+\setlength{\arrayrulewidth}{0.6mm}
+\renewcommand{\arraystretch}{1.5}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash }b{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash }b{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash }b{#1}}
+
+\usepackage{pdfpages}
+
+%%%%********************************************************************
+\usepackage{enumitem}
+\usepackage{datatool}% http://ctan.org/pkg/datatool
+\newcommand{\sortitem}[2][\relax]{%
+  \DTLnewrow{list}% Create a new entry
+  \DTLnewdbentry{list}{sortlabel}{#1}
+  \DTLnewdbentry{list}{description}{
+      \begin{minipage}[l]{0.1\columnwidth}
+            ~\textbf{#1}
+        \end{minipage}
+        \begin{minipage}[l]{0.05\columnwidth}
+            \textbf{=}
+        \end{minipage}
+        \begin{minipage}[l]{0.85\columnwidth}
+            #2
+        \end{minipage}
+  }% Add entry description
+}
+\newenvironment{acronyms}{%
+  \DTLifdbexists{list}{\DTLcleardb{list}}{\DTLnewdb{list}}% Create new/discard old list
+}{%
+  \DTLsort{sortlabel}{list}% Sort list
+  \begin{itemize}%
+    \DTLforeach*{list}{\theDesc=description}{%
+      \item \theDesc}% Print each item
+  \end{itemize}%
+}
+
+%%%%********************************************************************
+\makeatletter
+\renewcommand{\thesection}{\@arabic\c@section}
+\makeatother
+
+\usepackage{lettrine}
+\usepackage{xstring}
+\usepackage{tcolorbox}
+\usepackage[footnote]{acronym}
+
+\pagestyle{fancy}
+\fancyhead{}
+\lhead{\bfseries\leftmark}
+\cfoot{\bfseries\thepage}
+\setlength{\headheight}{14.7pt}
+\renewcommand{\headrulewidth}{.5pt}
+\renewcommand{\footrulewidth}{.5pt}
+\dominitoc
+
+\begin{document}
+\pagenumbering{roman}
+\input{pages/pageDeGarde}
+\input{pages/acknowledgements}
+\input{pages/dedication}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\tableofcontents
+\listoffigures
+\listoftables
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\lhead{\textbf{Acronym list}}
+\input{pages/acronymes}
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\lhead{\textbf{General Introduction}}
+\input{pages/Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{chapters/Chapter 1}
+\clearpage
+\input{chapters/Chapter 2}
+\clearpage
+\input{chapters/Chapter 3}
+\clearpage
+\input{chapters/Chapter 4}
+\clearpage
+\input{chapters/Chapter 5}
+\clearpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\lhead{\textbf{General Conclusion}}
+\input{pages/Conclusion}
+
+\clearpage
+\cleardoublepage
+\appendix                   
+\input{appendices}
+\lhead{\textbf{Bibliographical References}}
+\nocite{*}
+\bibliographystyle{plain}
+\bibliography{references}
+\lhead{}
+%\input{pages/resume}
+\clearpage
+\includepdf{Resume}
+\end{document}

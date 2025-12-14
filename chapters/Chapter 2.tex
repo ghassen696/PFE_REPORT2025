@@ -1,0 +1,365 @@
+\chapter{STATE OF THE ART}
+\minitoc
+\lhead{\textbf{CHAPTER 2: STATE OF THE ART}}
+\label{chap:2nd}
+\newpage
+\section*{Introduction}
+This chapter explores the integration of employee activity monitoring, real-time data pipelines, and advanced classification techniques using Large Language Models (LLMs), while utilizing Retrieval-Augmented Generation (RAG) for an intelligent assistant. The motivation stems from the growing need for organizations to balance productivity oversight.
+
+We begin by examining existing Employee Activity Monitoring (EAM) solutions, their objectives, and the ethical frameworks that govern their use. Next, we delve into real-time data processing pipelines, comparing streaming and batch approaches for Extract, Transform, Load (ETL) operations. The chapter then introduces the role of LLMs in classifying employee activities, also highlighting how retrieval-augmented techniques can help reduce hallucination with defined knowledge base. Finally, we present the use of dashboards and KPI aggregation strategies, which provide actionable insights to administrators through both real-time and historical analyses.
+
+By combining monitoring technologies, big data pipelines, and AI-powered classification and summarization, this chapter lays the foundation for a comprehensive productivity analytics framework that bridges technical feasibility, organizational utility, and ethical responsibility.
+\section{Employee Activity Monitoring / Keyloggers}
+
+\subsection{Concepts and Motivation}
+In today’s digital workplaces, technology plays a crucial role in determining the efficiency and effectiveness of employees’ performance. \textbf{Employee Activity Monitoring (EAM)} has become essential to ensure operational productivity and security.
+
+The primary motivation for implementing EAM systems lies in improving organizational workflow efficiency by leveraging data related to work patterns, time management, and software utilization. Such systems provide valuable insights into how employees spend their working hours, allowing companies to identify opportunities for performance improvement.
+
+The objectives of Employee Activity Monitoring can be summarized as follows:
+
+\begin{enumerate}
+    \item \textbf{Improving productivity and workflow:} By identifying inefficiencies, workflow bottlenecks, or patterns of low productivity, organizations can take corrective measures to enhance performance.
+    \item \textbf{Protecting corporate resources:} Monitoring helps safeguard company assets and ensures that employees use workplace tools, data, and devices responsibly.
+\end{enumerate}
+
+\subsection{Existing Solutions}
+A wide range of employee monitoring solutions currently exists, each focusing on different aspects of activity tracking. Some widely adopted tools include:
+
+\begin{itemize}
+    \item \textbf{Time Tracking:} Tools like Hubstaff and Clockify track working hours, breaks, and overtime, helping employers identify patterns in attendance and productivity.
+    \item \textbf{Screen Capturing:} Solutions such as Teramind and Time Doctor provide periodic or real-time screenshots of employee desktops, offering managers a visual record of activity.
+    \item \textbf{Application and Website Usage Monitoring:} Platforms like ActivTrak and RescueTime monitor which apps and websites employees use, distinguishing productive tools from potential distractions.
+    \item \textbf{Idle Time Tracking:} Platforms like DeskTime measure inactivity periods when no keyboard or mouse input is detected.
+    \item \textbf{Keystroke Logging:} More intrusive systems such as StaffCop capture typing patterns and inputs, though these raise higher privacy concerns.
+    \item \textbf{Location Tracking (for remote or mobile workers):} Tools like Hubstaff GPS or Workstatus track employee location to ensure secure access to corporate systems and verify remote work boundaries.
+    \item \textbf{Attendance Tracking Software:} Solutions such as BambooHR or Kronos Workforce Central automate attendance, leave requests, and workforce scheduling.
+\end{itemize}
+
+\subsection{Ethical and Legal Considerations}
+While EAM solutions provide operational advantages, they also pose significant challenges regarding employee privacy and rights. Improper implementation may lead to ethical dilemmas or legal disputes.
+
+% \subsubsection{1. Legal Framework in Tunisia}
+% In Tunisia, \textbf{Law No. 2004-63 on the Protection of Personal Data}  regulates the processing of personal data. Article 16 provides a specific exception for employment-related data:
+
+% \begin{quote}
+% ``Les dispositions des articles 7, 8, 27, 28, 31 et 47 de la présente loi ne s’appliquent pas au traitement des données à caractère personnel concernant la situation professionnelle de l’employé, lorsque ledit traitement a été effectué par l’employeur et s’avère nécessaire au fonctionnement du travail et à son organisation.'' (Article 16, Law No. 2004-63)
+% \end{quote}
+
+% This means that employers may process data related to an employee’s professional situation (e.g., attendance, performance, task management) without requiring explicit consent for each action, as long as the data is necessary for organizational operations. Monitoring must remain relevant and proportional to operational needs.
+
+\subsubsection{Key Ethical Considerations}
+\begin{enumerate}
+    \item \textbf{Transparency and Communication:} Employees must be clearly informed about what is being monitored.
+    
+    \item \textbf{Informed Consent:} Monitoring should ideally not occur as a surprise. Employees should provide explicit consent to surveillance practice.
+    
+    \item \textbf{Balanced Monitoring Practices:} Monitoring systems should collect only the information relevant to the stated goals (e.g., productivity improvement, data security).
+    
+    \item \textbf{Data Retention and Management Policies:} Organizations should adopt clear policies on:
+    \begin{itemize}
+        \item \textit{Data storage:} how and where data is stored securely
+        \item \textit{Access control:} who can view or use the data
+        \item \textit{Retention limits:} ensuring data is not kept longer than necessary
+    \end{itemize}
+\end{enumerate}
+
+\section{Real-Time Data Processing with Streaming Pipelines}
+
+The utilization of real-time Extract, Transform, Load (ETL) systems has become crucial for organizations that aim to leverage data instantly for decision-making. Unlike traditional approaches where data is pre-processed and analyzed after significant delays, real-time streaming pipelines allow data to be ingested, transformed, and stored continuously as it is generated. This reduces latency and enables actionable insights on fresh data without waiting for batch cycles.
+
+\subsection{Streaming Pipelines}
+
+A streaming pipeline refers to the continuous processing of data in real time, starting from ingestion, followed by transformation, and ending with storage or further analytics. These pipelines are designed to handle unbounded streams of events, ensuring scalability, low latency, and fault tolerance. They play a central role in applications such as fraud detection, monitoring systems, and personalized recommendations.
+
+\subsection{Technologies}
+
+According to Seenivasan (2023) \cite{seenivasan2023}, different technologies address different components of streaming pipelines:
+
+\begin{itemize}
+    \item \textbf{Apache Kafka}: A distributed publish-subscribe messaging system that provides high-throughput, fault-tolerant, and scalable ingestion of streaming data. Kafka is widely adopted as the backbone for real-time data collection and message brokering.
+    \item \textbf{Amazon Kinesis}: A managed service for real-time ingestion and processing, primarily in cloud-native ecosystems.
+    \item \textbf{Apache Flink}: A stream processing engine supporting stateful computations with low latency for both bounded (batch) and unbounded (streaming) data.
+    \item \textbf{Apache Spark Streaming}: A micro-batch processing framework built on Apache Spark, enabling high-throughput, fault-tolerant stream processing.
+\end{itemize}
+
+\subsection{Comparison of ETL Tools}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Tool} & \textbf{Data Ingestion} & \textbf{Data Transformation} & \textbf{Data Loading} \\ \hline
+Apache Kafka & Yes & Limited & Yes \\ \hline
+Apache Flink & No & Yes & Yes \\ \hline
+PySpark & No & Yes & Yes \\ \hline
+\end{tabular}
+\caption{Comparison of ETL tools \cite{seenivasan2023}.}
+\end{table}
+
+\subsection{Real-Time Streaming vs Batch Processing}
+
+Traditional batch ETL is designed to run at predefined intervals (e.g., daily or weekly), where large volumes of data from various sources are processed in bulk. While suitable for historical analysis, batch ETL introduces high latency since data is only available for use after the batch has completed. Conversely, streaming ETL processes data continuously as it arrives, making it more suitable for applications requiring real-time monitoring and decision-making.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Feature} & \textbf{Batch ETL} & \textbf{Streaming ETL} \\ \hline
+Processing Time & Periodic (hours/days) & Continuous (real-time) \\ \hline
+Data Latency & High & Low \\ \hline
+Use Cases & Historical analysis & Real-time monitoring \\ \hline
+Technologies & Hadoop, Talend & Kafka, Flink \\ \hline
+Scalability & Limited by batch size & Highly scalable \\ \hline
+\end{tabular}
+\caption{Comparison between batch and streaming ETL.}
+\end{table}
+
+\subsection{Evaluation Metrics}
+
+The performance of a streaming pipeline is typically assessed using the following metrics \cite{seenivasan2023}:
+
+\begin{itemize}
+    \item \textbf{Latency:} Measures the time delay between data generation and its arrival in the destination system. It directly affects how quickly insights can be delivered. \\
+    Formula: 
+    \[
+    \text{Latency} = \text{Time of Data Arrival} - \text{Time of Data Generation}
+    \]
+
+    \item \textbf{Throughput:} Indicates how many data records can be processed in a given amount of time. Higher throughput implies a more efficient system. \\
+    Formula: 
+    \[
+    \text{Throughput} = \frac{\text{Total Data Processed}}{\text{Time Taken}}
+    \]
+
+    \item \textbf{Data Consistency:} Refers to the extent to which processed data remains correct, complete, and reliable across pipeline stages. It ensures that no quality is lost during transformations. \\
+    Formula: 
+    \[
+    \text{Data Consistency} = \frac{\text{Number of Consistent Data Instances}}{\text{Total Number of Data Instances}} \times 100
+    \] 
+    where:
+    \begin{itemize}
+        \item \textit{Number of Consistent Data Instances}: Data records that pass through the pipeline while maintaining their integrity.
+        \item \textit{Total Data Instances}: The total number of data records entering the pipeline.
+    \end{itemize}
+
+    \item \textbf{Fault Tolerance:} The ability of a system to continue operating correctly even if some of its components fail. A fault-tolerant system minimizes downtime and ensures reliability. \\
+    Formula: 
+    \[
+    \text{Fault Tolerance} = \frac{\text{Total Uptime}}{\text{Total Uptime + Total Downtime}} \times 100
+    \] 
+    where:
+    \begin{itemize}
+        \item \textit{Total Uptime}: Total operational time without failures.
+        \item \textit{Total Downtime}: Time when the system is unavailable due to failures.
+    \end{itemize}
+\end{itemize}
+
+\section{LLM for Activity Classification \& Summarization}
+
+For the sake of our project we took an insightful look on Large Language Models (LLMs) where they have emerged as powerful tools for classification and summarization tasks across diverse domains, including activity monitoring and productivity analysis. Unlike traditional machine learning models, which rely heavily on manually engineered features, LLMs leverage deep contextual understanding of text sequences to infer meaning, classify activities and summarize daily work with higher accuracy. In the context of employee activity monitoring, LLMs can be used to transform raw keystroke logs and activity traces into semantically meaningful categories (e.g., \textit{Development / Coding}, \textit{Idle / Break}, \textit{Research / Learning}, or \textit{Browsing / Distraction} etc ...). This capability enables the generation of detailed daily reports and contributes to more accurate task assignment and workload forecasting.
+
+
+
+\section{Foundations of Sequence Models}
+
+In this section, we introduce the technologies that form the foundation of our project. We begin with Recurrent Neural Networks (RNNs), which were widely used before the transformer architecture for sequence-to-sequence tasks. After highlighting their main principles and limitations, we transition to the transformer model, introduced by Google in 2017 through the seminal paper \textit{Attention is All You Need}.
+
+\subsection{Recurrent Neural Networks (RNNs)}
+
+RNNs have long been the standard approach for modeling sequences. They allow the mapping of an input sequence to an output sequence by processing tokens step by step. At each time step $t$, the network receives the input token $x_t$ along with the hidden state $h_{t-1}$ from the previous step, and produces both an output $y_t$ and a new hidden state $h_t$. This process is repeated for all tokens in the sequence. Formally:
+
+\[
+h_t = f(Wx_t + Uh_{t-1} + b),
+\]
+
+where $f$ is a nonlinear activation function, $W$ and $U$ are weight matrices, and $b$ is the bias term. Figure~\ref{fig:rnn} illustrates this workflow.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/chap2/rNN.png}
+    \caption{Basic structure of a Recurrent Neural Network (RNN).}
+    \label{fig:rnn}
+\end{figure}
+
+Although RNNs were effective for short sequences, they face several limitations. First, they process tokens sequentially, which is computationally slow and prevents efficient parallelization. Second, they suffer from the \textit{vanishing} and \textit{exploding gradient} problems: when backpropagating through many time steps, gradients can become extremely small or excessively large, making training unstable. Finally, due to the recurrent chain of hidden states, information from early tokens gradually fades as the sequence grows longer. This means that in long texts, the contribution of tokens appearing far in the past becomes negligible, which makes it difficult to capture long-range dependencies.
+
+\subsection{Transformers}
+
+These limitations motivated the introduction of the transformer architecture by Vaswani et al. (2017). Unlike RNNs, transformers rely on attention mechanisms instead of recurrence, allowing parallel processing of tokens and more effective modeling of long-range dependencies. The architecture is composed of two main macro-blocks: the \textbf{encoder} and the \textbf{decoder}, followed by a linear projection layer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/chap2/transformers.png}
+    \caption{The transformer model architecture  (redrawn based on Vaswani et al., 2017)}
+    \label{fig:transformers}
+\end{figure}
+
+\subsubsection{Input Embeddings and Positional Encoding}
+
+The process begins with input embeddings. A sentence is split into tokens, and each token is mapped to a corresponding integer (input IDs). These IDs are then projected into dense vectors of fixed dimension $d_{model}$ (commonly 512). The model learns embeddings that capture the meaning of words. However, embeddings alone do not provide information about the order of words in the sequence. To address this, positional encoding is added to the embeddings. 
+
+The positional encoding is defined as:
+
+\[
+\text{PE}(pos, 2i) = \sin \left(\frac{pos}{10000^{2i/d_{model}}}\right),
+\quad
+\text{PE}(pos, 2i+1) = \cos \left(\frac{pos}{10000^{2i/d_{model}}}\right),
+\]
+
+where $pos$ denotes the token position and $i$ the dimension index. Even indices use the sine function, while odd indices use the cosine function. This encoding allows the model to distinguish tokens by their relative and absolute positions in the input.
+
+\subsubsection{Self-Attention Mechanism}
+
+The core of the transformer is the \textbf{self-attention mechanism}, which models the relationship between all tokens in the sequence simultaneously. Each input embedding is linearly projected into three vectors: queries ($Q$), keys ($K$), and values ($V$). The attention output is computed as:
+
+\[
+\text{Attention}(Q,K,V) = \text{Softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
+\]
+
+where $d_k$ is the dimension of the keys. The result is a weighted combination of the values, where weights represent the relevance of other tokens to the current token.
+
+However, a single attention head can only capture one type of relationship at a time. To overcome this, the transformer employs \textbf{multi-head attention}, where multiple sets of $Q$, $K$, and $V$ matrices are learned in parallel. Each head attends to the sequence from a different perspective (e.g., syntactic dependencies, semantic similarity, or long-range interactions). The results are concatenated and projected as follows:
+
+\[
+\text{MultiHead}(Q,K,V) = \text{Concat}(head_1,\dots,head_h)W^O.
+\]
+\newpage
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=17cm]{images/chap2/trans2.png}
+    \caption{Exemple of Multihead attention calculation}
+    \label{fig:MultiHead}
+\end{figure}
+\subsubsection{Feed-Forward Network and Residual Connections}
+
+After multi-head attention, each token representation passes through a position-wise feed-forward network, followed by residual connections and layer normalization:
+
+\[
+\text{FFN}(x) = \text{ReLU}(x W_1 + b_1) W_2 + b_2,
+\]
+
+where $W_1, W_2$ are learnable weights and $b_1, b_2$ are biases. Residual connections and normalization help stabilize deep networks and improve gradient flow.
+\subsubsection{Decoder and Masked Attention}
+
+The decoder mirrors the encoder but includes an additional component: \textbf{masked multi-head attention}. This ensures that during text generation, the model does not have access to future tokens, thereby preserving the autoregressive property. Formally:
+
+\[
+\text{MaskedAttention}(Q,K,V) = \text{Softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V,
+\]
+
+where $M$ is a mask that prevents attention to future positions.
+
+---
+
+This enhanced architecture successfully addresses the limitations of RNNs by enabling parallelization, stabilizing training, and effectively capturing long-range dependencies.
+
+\subsection{Large Language Models and LLaMA}
+
+Building upon the transformer architecture, Large Language Models (LLMs) are scaled-up versions designed to process and generate natural language with high accuracy. LLMs are trained on massive corpora using either autoregressive objectives (predicting the next token) or masked language modeling (predicting masked tokens). The pretraining phase allows the model to capture syntax, semantics, and general world knowledge.
+
+\subsubsection{Adaptation for Downstream Tasks}
+
+After pretraining, LLMs can be adapted to specific tasks such as classification, summarization, or question answering. This adaptation can be achieved through:
+\begin{itemize}
+    \item \textbf{Fine-tuning}: updating the pretrained weights using task-specific labeled data.
+    \item \textbf{Few-shot prompting}: providing a few examples in the input prompt without updating model weights.
+    \item \textbf{Instruction tuning}: training the model to follow human-like instructions for better task alignment.
+\end{itemize}
+
+
+\subsubsection{LLaMA: Efficient and Open LLMs}
+
+LLaMA (Large Language Model Meta AI) is a family of transformer-based models released by Meta that emphasizes efficiency and research accessibility. LLaMA models range from smaller variants (1B parameters) suitable for local deployment to larger models (up to 65B parameters) that approach state-of-the-art performance. Unlike extremely large commercial LLMs, LLaMA is designed to be computationally efficient while retaining high-quality language understanding.
+
+\subsubsection{Local Inference via Ollama}
+
+For sensitive data, such as internal employee logs used in this project, local inference is critical to preserve privacy. Ollama is a framework that allows running LLaMA-style models entirely on local hardware. By avoiding cloud-based inference, Ollama ensures that no sensitive information leaves the organization's environment. This makes it suitable for applications where data confidentiality is paramount, while still leveraging the capabilities of large language models for tasks like classification or summarization.
+\subsection{Retrieval-Augmented Generation (RAG)}
+
+While LLMs can generate coherent outputs, their effectiveness in question answering can be enhanced by grounding them in external knowledge sourcesand in our case the huawei cloud knowledge base. Retrieval-Augmented Generation (RAG)\cite{lewis2020rag}  is a paradigm that combines vector search with language model inference:
+
+\begin{enumerate}
+    \item \textbf{Chunking:} Input documents are divided into overlapping segments to preserve semantic continuity.  
+    \item \textbf{Embedding:} Chunks are converted into high-dimensional vectors using embedding models (e.g., Sentence-Transformers).  
+    \item \textbf{Retrieval:} A vector database (e.g., Elasticsearch, Qdrant, Chroma) is queried to return the most relevant chunks for a given input.  
+    \item \textbf{Re-ranking:} Retrieved chunks may be re-scored using cross-encoders or heuristics to filter out irrelevant information.  
+    \item \textbf{Prompt construction:} Selected chunks are integrated into the LLM prompt to guide generation.  
+\end{enumerate}
+
+RAG reduces hallucinations, improves answers faithfulness, and ensures that predictions remain contextually grounded and the figure bellow explains the process in more detail.
+\newpage
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=13cm]{images/chap2/rag.png}
+    \caption{Rag architecture}
+    \label{fig:Rag_architecture}
+\end{figure}
+\subsection{Evaluation and Optimization}
+
+The performance of RAG-enhanced LLM systems can be assessed using established information retrieval metrics:  
+\begin{itemize}
+    \item \textbf{Precision@k:} Proportion of relevant items among the top-$k$ retrieved results.  
+    \item \textbf{Recall@k:} Proportion of all relevant items successfully retrieved.  
+    \item \textbf{nDCG@k:} Ranking-based metric that rewards correct ordering of relevant items.  
+\end{itemize}
+\section{Dashboards \& KPI Aggregation}
+
+In modern enterprise environments, monitoring employee productivity and system usage requires the ability to collect, process, and visualize large volumes of data in near real time. In this section we will explore The integration of streaming pipelines with analytics dashboards that provides both immediate insights and long-term trend analysis. This section presents the dual approach of real-time and batch KPI aggregation, followed by an overview of visualization tools used for delivering actionable insights to administrators and decision-makers.
+
+\subsection{Real-time vs. Batch KPIs}
+
+Two complementary modes of KPI aggregation were implemented:
+
+\begin{itemize}
+    \item \textbf{Real-time KPIs:}  
+    These are computed continuously as data flows through the streaming pipeline (Kafka $\rightarrow$ Spark Structured Streaming $\rightarrow$ Elasticsearch). Real-time KPIs include metrics such as:
+    \begin{itemize}
+        \item Active minutes vs. idle minutes per employee.  
+        \item Number of keystrokes per minute.  
+        \item Session duration and frequency of pauses.  
+    \end{itemize}
+    Real-time KPIs enable supervisors to detect anomalies (e.g., unusually long idle times or sudden drops in activity) and respond immediately if necessary.
+    
+    \item \textbf{Batch KPIs:}  
+    At the end of each working day, aggregated statistics are computed from the raw log indices stored in Elasticsearch. Batch KPIs include:
+    \begin{itemize}
+        \item Daily summaries of active, idle, and pause time.  
+        \item Distribution of activities across categories (e.g., coding, documentation, administrative tasks).  
+        \item Comparative productivity trends across team members.  
+    \end{itemize}
+    Batch processing provides a higher-level overview, focusing on trends, averages, and long-term patterns rather than instantaneous monitoring.
+\end{itemize}
+
+This hybrid approach ensures that the system supports both immediate operational needs and strategic performance evaluation.
+
+\subsection{Visualization Tools}
+Dashboards are commonly implemented using interactive visualization frameworks. Industry-standard solutions include:
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=11cm]{images/chap2/datavisu.png}
+    \caption{Visualization Tools}
+    \label{fig:Visualization Tools}
+\end{figure}
+
+The visualization stack in this project evolved through several iterations:
+
+\begin{itemize}
+    \item \textbf{Prototype phase:} Dashboards were initially implemented in \texttt{Streamlit} to quickly validate data pipelines and ensure correct KPI calculations. Streamlit’s ease of integration with Python enabled rapid prototyping.
+    
+    \item \textbf{Production phase:} For scalability and better user experience, the system migrated to a \texttt{ReactJS} front-end coupled with a \texttt{FastAPI} backend. Authentication and authorization were implemented using JWT (JSON Web Tokens) to ensure secure access.
+    
+    \item \textbf{Visualization libraries:} The final dashboards were built using modern React-based charting libraries (e.g., Recharts, D3.js) and enriched with Elasticsearch aggregations. This combination allowed both high-level summaries and fine-grained drill-downs into individual employee activity logs.
+\end{itemize}
+
+The dashboards provide administrators with customizable views, enabling them to monitor individual employees, compare team performance, or analyze organization-wide trends. By combining real-time feeds with daily summaries, the system supports both operational decision-making and strategic planning.
+
+\section*{Conclusion}
+This chapter has outlined the conceptual and technical foundations of employee activity monitoring within modern enterprises. We began by discussing the motivations, tools, and ethical considerations surrounding EAM, emphasizing the importance of transparency, proportionality.
+
+We then examined real-time streaming pipelines and compared them with traditional batch ETL, highlighting how latency, throughput, and fault tolerance influence system performance. Building on this infrastructure, we demonstrated how LLMs, particularly when enhanced through Retrieval-Augmented Generation (RAG), enable accurate generation of semantically meaningful daily reports.
+
+Finally, we presented the design and evolution of dashboards for KPI aggregation, where real-time monitoring and batch summaries converge to provide both immediate insights and long-term trend analysis. Together, these elements form an integrated approach that leverages data-driven methods to enhance productivity, while recognizing the ethical boundaries necessary for responsible implementation.
+
+    

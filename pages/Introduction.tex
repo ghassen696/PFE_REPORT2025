@@ -1,0 +1,21 @@
+\chapter*{General Introduction}
+\addstarredchapter{General Introduction}
+
+\lettrine[lines=4]{T}{he} integration of artificial intelligence (AI) and big data technologies has created new opportunities for organizations to enhance efficiency, optimize resource allocation, and better support employees in their daily activities. In today’s fast-paced digital environment, enterprises increasingly seek solutions that enable real-time monitoring, intelligent task recommendations, and personalized assistance.
+
+\vspace{0.2cm}
+
+Traditional approaches to employee activity monitoring are primarily descriptive and retrospective, offering limited support for real-time decision-making. This limitation highlights the necessity of solutions capable of continuously analyzing activity data, dynamically evaluating productivity, and recommending tasks that adapt to individual contexts.
+
+\vspace{0.2cm}
+
+At Huawei, the Cloud division faces challenges in accurately assessing employee contributions during complex, long-term projects where traditional self-reported activity summaries lack the granularity needed for objective productivity evaluation and workload optimization.
+
+\vspace{0.2cm}
+
+The objective of this project is to design and implement an AI-powered Employee Activity Monitoring and Task Recommendation System, complemented by an intelligent chatbot assistant. The proposed system captures and streams employee activity logs through Apache Kafka, processes them in real time using Spark Streaming, and stores the results in Elasticsearch for visualization. Workflow orchestration is ensured by Apache Airflow. In parallel, Large Language Models (LLMs) are employed to classify work contexts, assess productivity, and predict task suitability. Furthermore, a Retrieval-Augmented Generation (RAG) chatbot is integrated to provide contextual support by leveraging Huawei Cloud documentation as a knowledge base.
+
+\vspace{0.2cm}
+
+This report is organized into five main chapters. Chapter 1 introduces the internship framework, presenting Huawei as the host organization, the identified challenges, and the adopted Agile-Scrum methodology. Chapter 2 reviews the state of the art in employee activity monitoring, real-time data pipelines, LLM-based classification, and RAG systems. Chapter 3 details the system design, including requirements analysis, UML modeling, and architectural decisions. Chapter 4 documents the sprint-based implementation process, covering the keylogger agent, Kafka-Spark pipeline, LLM classification, summarization, RAG Assistant, and dashboard development. Chapter 5 presents comprehensive testing results, performance benchmarks, and requirement validation. Finally, the General Conclusion synthesizes achievements, lessons learned, and future research directions.
+\vspace{0.2cm}

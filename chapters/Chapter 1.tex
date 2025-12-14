@@ -1,0 +1,143 @@
+\chapter{PRELIMINARY STUDY}
+\minitoc
+\lhead{\textbf{CHAPTER 1: PRELIMINARY STUDY}}
+\newpage
+
+\section*{Global Introduction}
+\addcontentsline{toc}{section}{Introduction}
+\par
+This chapter sets the foundation for the internship project by presenting its overall scope and context. It begins with an introduction to the internship framework, followed by a presentation of the hosting organization, Huawei, and its technological positioning. We then highlight the challenges that motivated the need for an innovative solution and formulate the objectives of the project. Finally, we present the adopted methodology, compare it with alternative approaches.
+
+\section{Context of the Internship}
+As part of the Master’s degree in Big Data and E-Commerce at the Higher Institute of Commercial Studies of Carthage (IHEC Carthage), students are required to complete a mandatory end-of-study internship to obtain their diploma. This internship represents the culmination of two years of academic training, combining theoretical knowledge and practical experience.
+
+This professional experience provides an opportunity to apply knowledge acquired in fields such as data engineering, distributed systems, machine learning, and artificial intelligence. Beyond technical learning, it also offers exposure to project management practices, teamwork, and collaboration in professional environments.
+
+I was accepted into the Huawei internship program, where I joined a project within the Cloud division. Over a six-month period, my mission is to design and implement a real-time, AI-powered system for monitoring employee activities, evaluating productivity, recommending tasks, and providing intelligent assistance through a chatbot powered by Large Language Models (LLMs).
+
+\subsection{Hosting Organization}
+\subsubsection{Huawei Presentation}
+Huawei is a global leader in information and communication technologies (ICT), founded in 1987 and headquartered in Shenzhen, China. The company operates in more than 170 countries and serves over three billion people worldwide. Its portfolio spans telecommunications, cloud computing, artificial intelligence, and enterprise services, making Huawei one of the most influential technology providers globally \cite{huawei_report2023}.
+
+\subsubsection{Huawei Services}
+Huawei’s mission is to ``bring digital to every person, home, and organization for a fully connected, intelligent world'' \cite{huawei_about}. Its activities cover several domains:
+\begin{itemize}
+    \item \textbf{Telecommunications networks}: Development of next-generation 5G, 6G, and optical infrastructures.
+    \item \textbf{Cloud and AI services}: Platforms for cloud computing, big data, and enterprise-scale AI.
+    \item \textbf{Smart devices}: Consumer electronics such as smartphones, tablets, and wearables.
+    \item \textbf{Enterprise solutions}: Secure and scalable ICT solutions for businesses and governments.
+    \item \textbf{Energy and smart mobility}: Green ICT, renewable energy solutions, and connected vehicles.
+    \item \textbf{Smart cities}: Sustainable digital city infrastructures enabling inclusive and business-friendly environments.
+\end{itemize}
+
+Huawei invests heavily in research and development (R\&D). In 2023, its R\&D expenditure reached CNY 161.5 billion, representing 23.4\% of its annual revenue, with cumulative R\&D spending over the past decade exceeding CNY 1.249 trillion \cite{huawei_report2023}. This commitment reinforces Huawei’s culture of continuous innovation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{images/logo/hua.png}
+    \caption{Huawei logo}
+    \label{fig:Huawei_logo}
+\end{figure}
+
+\subsection{Problem Statement and Motivation}
+\subsubsection{Legacy Evaluation Process}
+Within Huawei, employee productivity evaluation has traditionally relied on periodic self-reports. Employees summarize their daily activities in general terms and submit them to their managers. While this provides an overview, it lacks granularity, objectivity, and real-time insight. Important details may remain invisible, efforts may be underestimated, and opportunities for improvement can be missed.
+
+This retrospective and manual process creates several limitations:
+\begin{itemize}
+    \item Evaluations are subjective and may be biased.
+    \item Lack of detailed data prevents identifying patterns in employee workflows.
+    \item Real-time monitoring and proactive productivity support are absent.
+\end{itemize}
+
+\subsubsection{Identified Challenges}
+In today’s digital workplace, employees interact continuously with multiple systems, generating large volumes of activity data. Traditional monitoring tools, limited to login times or application usage, are insufficient for dynamic, context-aware productivity assessment. This results in challenges such as:
+\begin{itemize}
+    \item Inability to classify and understand the \textbf{context} of employee activities in real time.
+    \item Difficulty in providing an \textbf{objective and automated evaluation} of productivity.
+    \item Limited capability to \textbf{recommend relevant tasks} or rebalance workloads.
+    \item Absence of an integrated \textbf{knowledge assistant} for accessing internal documentation efficiently.
+\end{itemize}
+
+\subsubsection{Proposed Solution and Objectives}
+To address these limitations, the proposed project aims to develop an \textbf{AI-powered Employee Activity Monitoring and Task Recommendation System}, complemented by a \textbf{Retrieval-Augmented Generation (RAG) chatbot}. The solution leverages:
+\begin{itemize}
+    \item \textbf{Big data technologies} (Kafka, Spark Streaming, Elasticsearch, Airflow) for real-time log capture, processing, and storage.
+    \item \textbf{Large Language Models (LLMs)} for activity classification, productivity evaluation, and task recommendation.
+    \item \textbf{Chatbot integration} to provide contextual support by accessing Huawei Cloud documentation.
+\end{itemize}
+
+The specific objectives of this internship are:
+\begin{enumerate}
+    \item Capture and securely transmit employee activity logs in real time.
+    \item Aggregate and analyze activities into key performance indicators (KPIs) both in real-time and in batch.
+    \item Classify activities into predefined categories using LLMs.
+    \item Generate daily productivity reports and maintain historical records.
+    \item Provide task recommendations and predictions of best-fit task assignments.
+    \item Develop a RAG Assistant leveraging Retrieval-Augmented Generation.
+\end{enumerate}
+
+\subsection{Adopted Methodology}
+Choosing an appropriate project management methodology is essential for ensuring timely delivery, flexibility, and quality outcomes. We evaluated several methodologies:
+
+\subsubsection{Agile Methodology}
+Agile emphasizes iterative development, collaboration, and adaptability to change \cite{agile_manifesto}.  
+
+\begin{table}[htbp]
+  \centering
+  \caption{Agile Methodology: Advantages and Disadvantages}
+  \label{tab:agile-methods}
+  \begin{tabular}{p{6cm}p{6cm}}
+    \toprule
+    \multicolumn{1}{c}{Advantages} & \multicolumn{1}{c}{Disadvantages} \\
+    \midrule
+    \parbox[t]{6cm}{
+      \begin{itemize}
+        \item Encourages teamwork and collaboration.
+        \item Integrates client feedback continuously.
+        \item Flexible and adaptive to evolving needs.
+      \end{itemize}
+    } &
+    \parbox[t]{6cm}{
+      \begin{itemize}
+        \item Scheduling complex projects can be difficult.
+        \item Requires strong stakeholder involvement.
+      \end{itemize}
+    } \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Scrum Methodology}
+Scrum, a subset of Agile, structures work into sprints of 2--4 weeks, with defined roles (Product Owner, Scrum Master, Development Team) and ceremonies (daily stand-ups, sprint reviews, retrospectives) \cite{scrum_guide}. It is particularly suitable for projects requiring incremental delivery and iterative experimentation with AI models.
+
+\subsubsection{Kanban Methodology}
+Kanban organizes tasks into workflow stages (e.g., ``To Do'', ``In Progress'', ``Done''). It enhances visibility and reduces bottlenecks, but may lack the structured planning of Scrum for complex AI-driven projects \cite{kanban_anderson}.
+
+\subsubsection{CRISP-DM Methodology}
+CRISP-DM (Cross-Industry Standard Process for Data Mining) is widely adopted for data science projects. It involves six phases: business understanding, data understanding, data preparation, modeling, evaluation, and deployment \cite{crispdm}. While effective for pure analytics, it does not fully address real-time system engineering and integration needs.
+
+\subsubsection{Chosen Methodology}
+For this project, a hybrid Agile-Scrum approach was adopted, complemented with Kanban practices. This choice was motivated by the dual nature of the work: 
+\begin{itemize}
+    \item \textbf{Incremental feature delivery:} Major components such as the keylogger, Kafka integration, Spark Streaming pipelines, KPI aggregation, and chatbot prototype were delivered progressively in \textbf{three-week sprints}. 
+    \item \textbf{Iterative experimentation:} Since LLM-based activity classification and summarization required prompt tuning and experimentation, the flexibility of Kanban boards allowed continuous adjustments outside sprint boundaries.
+    \item \textbf{Continuous monitoring:} Operational tasks, such as managing dashboards and handling system alerts, were more suited to Kanban than Scrum.
+\end{itemize}
+
+The hybrid model combined the \textbf{structured planning of Scrum} with the \textbf{flexibility of Kanban}, ensuring:
+\begin{itemize}
+    \item Rapid prototyping and testing of new ideas (e.g., LLM prompt optimization).
+    \item Stable integration of real-time data pipelines.
+    \item Continuous feedback through daily stand-up meetings and sprint reviews with the supervisor.
+\end{itemize}
+
+Thus, Scrum was used to manage the delivery of core features, while Kanban complemented it for ongoing operational and research activities. The detailed implementation of this methodology, including sprint goals and deliverables, will be presented in Chapter~\ref{chap:implementation}.
+
+
+
+
+\section{Conclusion}
+This chapter introduced the context of the internship, presented Huawei as the hosting organization, and identified the challenges that motivated the project. We formulated the objectives of the proposed system, compared several project management methodologies, and justified the choice of a hybrid Agile-Scrum approach. Finally, we listed the main tools and technologies to be employed.  
+
+The next chapter will review the state of the art, covering existing solutions for employee activity monitoring, real-time data processing pipelines, and the use of large language models in classification tasks. The functional and non-functional requirements of the system, along with detailed architecture and modeling, will be presented later in Chapter~\ref{chap:design}.

@@ -1,0 +1,72 @@
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode Introduction}{\reset@font\mtcSfont 54}{section*.25}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1}Sprint Overview}{\reset@font\mtcSfont 54}{section.4.1}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {2}Development Environment Setup}{\reset@font\mtcSfont 55}{section.4.2}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {2.1}Hardware and Software Configuration}{\reset@font\mtcSSfont 55}{subsection.4.2.1}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {2.1.0.1}Local Development Environment :}{\reset@font\mtcPfont 55}{paragraph.4.2.1.0.1}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {2.1.0.2}Remote Deployment Environment :}{\reset@font\mtcPfont 55}{paragraph.4.2.1.0.2}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {2.1.0.3}Docker Environment :}{\reset@font\mtcPfont 56}{paragraph.4.2.1.0.3}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {2.1.0.4}Configuration Highlights :}{\reset@font\mtcPfont 56}{paragraph.4.2.1.0.4}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {3}Sprint-Based Implementation}{\reset@font\mtcSfont 56}{section.4.3}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.1}Sprint 0: Project Initialization and Setup}{\reset@font\mtcSSfont 56}{subsection.4.3.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.1.1}Objectives}{\reset@font\mtcSSSfont 56}{subsubsection.4.3.1.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.1.2}Tasks and Deliverables}{\reset@font\mtcSSSfont 56}{subsubsection.4.3.1.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.1.3}Sprint Review}{\reset@font\mtcSSSfont 57}{subsubsection.4.3.1.3}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.2}Sprint 1: Data Collection Layer}{\reset@font\mtcSSfont 57}{subsection.4.3.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.2.1}Objectives}{\reset@font\mtcSSSfont 57}{subsubsection.4.3.2.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.2.2}Implementation Details}{\reset@font\mtcSSSfont 57}{subsubsection.4.3.2.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.2.3}Implementation Highlights}{\reset@font\mtcSSSfont 59}{subsubsection.4.3.2.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.2.4}Separation of Components: Logger Agent and Dashboard}{\reset@font\mtcSSSfont 59}{subsubsection.4.3.2.4}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.2.5}Sprint Review}{\reset@font\mtcSSSfont 60}{subsubsection.4.3.2.5}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.3}Sprint 2: Real-Time Processing Pipeline}{\reset@font\mtcSSfont 60}{subsection.4.3.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.3.1}Objectives}{\reset@font\mtcSSSfont 60}{subsubsection.4.3.3.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.3.2}Spark Streaming Architecture and Optimization}{\reset@font\mtcSSSfont 60}{subsubsection.4.3.3.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.3.3}Performance Optimization}{\reset@font\mtcSSSfont 61}{subsubsection.4.3.3.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.3.4}Sprint Review}{\reset@font\mtcSSSfont 61}{subsubsection.4.3.3.4}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.4}Sprint 3: Workflow Orchestration Infrastructure}{\reset@font\mtcSSfont 62}{subsection.4.3.4}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.4.1}Objectives}{\reset@font\mtcSSSfont 62}{subsubsection.4.3.4.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.4.2}Implementation Details}{\reset@font\mtcSSSfont 62}{subsubsection.4.3.4.2}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.4.2.1}Airflow Deployment}{\reset@font\mtcPfont 62}{paragraph.4.3.4.2.1}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.4.2.2}DAG Architecture Design}{\reset@font\mtcPfont 62}{paragraph.4.3.4.2.2}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.4.2.3}Scheduling and Execution Configuration}{\reset@font\mtcPfont 63}{paragraph.4.3.4.2.3}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.4.2.4}Error Handling and Email Alerts}{\reset@font\mtcPfont 64}{paragraph.4.3.4.2.4}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.4.2.5}Spark Jobs Scheduling :}{\reset@font\mtcPfont 64}{paragraph.4.3.4.2.5}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.4.3}Sprint Review}{\reset@font\mtcSSSfont 64}{subsubsection.4.3.4.3}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.5}Sprint 4: Batch Processing and Daily Aggregation}{\reset@font\mtcSSfont 64}{subsection.4.3.5}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.5.1}Objectives}{\reset@font\mtcSSSfont 64}{subsubsection.4.3.5.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.5.2}Implementation Details}{\reset@font\mtcSSSfont 65}{subsubsection.4.3.5.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.5.3}Sprint Review}{\reset@font\mtcSSSfont 65}{subsubsection.4.3.5.3}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.6}Sprint 5: LLM-Based Activity Classification}{\reset@font\mtcSSfont 66}{subsection.4.3.6}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.6.1}Objectives}{\reset@font\mtcSSSfont 66}{subsubsection.4.3.6.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.6.2}Implementation Details}{\reset@font\mtcSSSfont 66}{subsubsection.4.3.6.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.6.3}Prompt Example}{\reset@font\mtcSSSfont 68}{subsubsection.4.3.6.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.6.4}Prompt Engineering Strategy}{\reset@font\mtcSSSfont 68}{subsubsection.4.3.6.4}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.6.5}Classification Results}{\reset@font\mtcSSSfont 68}{subsubsection.4.3.6.5}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.6.6}Sprint Review}{\reset@font\mtcSSSfont 69}{subsubsection.4.3.6.6}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.7}Sprint 6: LLM-Based Daily Activity Summarization}{\reset@font\mtcSSfont 70}{subsection.4.3.7}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.7.1}Objectives}{\reset@font\mtcSSSfont 70}{subsubsection.4.3.7.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.7.2}Implementation Details}{\reset@font\mtcSSSfont 70}{subsubsection.4.3.7.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.7.3}Prompt Engineering Strategy}{\reset@font\mtcSSSfont 72}{subsubsection.4.3.7.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.7.4}Summarization Results}{\reset@font\mtcSSSfont 73}{subsubsection.4.3.7.4}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.7.5}Sprint Review}{\reset@font\mtcSSSfont 75}{subsubsection.4.3.7.5}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.8}Sprint 7: Task Recommendation \& Alignment}{\reset@font\mtcSSfont 76}{subsection.4.3.8}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.8.1}Objectives}{\reset@font\mtcSSSfont 76}{subsubsection.4.3.8.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.8.2}Implementation Details}{\reset@font\mtcSSSfont 76}{subsubsection.4.3.8.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.8.3}Evaluation Metrics and Results}{\reset@font\mtcSSSfont 81}{subsubsection.4.3.8.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.8.4}Sprint Review}{\reset@font\mtcSSSfont 81}{subsubsection.4.3.8.4}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.9}Sprint 8: RAG Assistant Development}{\reset@font\mtcSSfont 82}{subsection.4.3.9}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.9.1}Objectives}{\reset@font\mtcSSSfont 82}{subsubsection.4.3.9.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.9.2}Implementation Details}{\reset@font\mtcSSSfont 82}{subsubsection.4.3.9.2}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.9.3}RAG Evaluation}{\reset@font\mtcSSSfont 86}{subsubsection.4.3.9.3}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.9.4}Sprint Review}{\reset@font\mtcSSSfont 87}{subsubsection.4.3.9.4}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {3.10}Sprint 9: Dashboard and Visualization}{\reset@font\mtcSSfont 87}{subsection.4.3.10}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.10.1}Objectives}{\reset@font\mtcSSSfont 87}{subsubsection.4.3.10.1}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.10.2}Implementation Details}{\reset@font\mtcSSSfont 87}{subsubsection.4.3.10.2}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.10.2.1}Admin Features:}{\reset@font\mtcPfont 89}{paragraph.4.3.10.2.1}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.10.2.2}Employee Features:}{\reset@font\mtcPfont 89}{paragraph.4.3.10.2.2}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.10.2.3}KPI Widgets Display:}{\reset@font\mtcPfont 89}{paragraph.4.3.10.2.3}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {3.10.2.4}Rollup View Features:}{\reset@font\mtcPfont 90}{paragraph.4.3.10.2.4}}
+{\reset@font\mtcSSSfont\mtc@string\contentsline{subsubsection}{\noexpand \leavevmode \numberline {3.10.3}Sprint Review}{\reset@font\mtcSSSfont 97}{subsubsection.4.3.10.3}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {4}System Performance Summary}{\reset@font\mtcSfont 97}{section.4.4}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode Conclusion}{\reset@font\mtcSfont 98}{table.caption.50}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {4.0.0.1}Key Achievements:}{\reset@font\mtcPfont 98}{paragraph.4.4.0.0.1}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode \numberline {4.0.0.2}Architectural Strengths:}{\reset@font\mtcPfont 99}{paragraph.4.4.0.0.2}}

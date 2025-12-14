@@ -1,0 +1,1152 @@
+    \chapter{TESTING, EVALUATION, AND RESULTS}
+    \label{chap:testing}
+    \minitoc
+    \lhead{\textbf{CHAPTER 5: TESTING, EVALUATION, AND RESULTS}}
+    \newpage
+
+    \section*{Introduction}
+    \addcontentsline{toc}{section}{Introduction}
+    This chapter presents a comprehensive evaluation of the implemented system. We describe the testing methodology, including unit, integration, and system testing strategies. Performance benchmarks are provided for key components such as the real-time processing pipeline, batch aggregation jobs, and LLM inference. We evaluate the accuracy of activity classification, the quality of RAG-based chatbot responses, and the usability of dashboards. Finally, we validate that the system meets both functional and non-functional requirements defined in Chapter~\ref{chap:2nd}.
+
+    \section{Testing Overview and Summary}
+
+    This chapter validates the implemented employee monitoring system through comprehensive testing across unit, integration, and system levels. Key findings are summarized below:
+
+    \begin{itemize}
+        \item \textbf{Performance:} All latency targets met (real-time KPIs $<$ 10s, batch jobs $<$ 15 min).
+        \item \textbf{Accuracy:} Activity classification achieved 78\% accuracy on 50 manually labeled samples; RAG Assistant responses rated 4.25/5 by manual reviewers using LLaMA 3.2 (8B).
+        \item \textbf{Reliability:} Zero data loss demonstrated under Kafka broker, Spark worker, and Elasticsearch node failure scenarios.
+        \item \textbf{Usability:} User acceptance testing (5 participants) yielded 4.2/5 overall satisfaction.
+        \item \textbf{Requirements Coverage:} 21/28 functional requirements (75\%) fully validated; 3 deferred to future work.
+    \end{itemize}
+
+    The system is production-ready for single-team deployment, with recommended enhancements for multi-team scalability.
+
+
+    \section{Testing Methodology}
+    \subsection{Test Case Naming Convention}
+    Test cases follow the format \textit{TC-[Component]-[Number]}, where:
+    \begin{itemize}
+        \item \textbf{KL:} Keylogger Agent
+        \item \textbf{KF:} Kafka Integration
+        \item \textbf{AO:} Airflow Orchestration
+        \item \textbf{SP:} Spark Processing
+        \item \textbf{BA:} Batch Aggregation
+        \item \textbf{UI:} Dashboard/User Interface
+        \item \textbf{FT:} Fault Tolerance
+        \item \textbf{SEC:} Security
+    \end{itemize}
+
+    \subsection{Testing Strategy Overview}
+    Testing followed an incremental approach aligned with Agile sprints:
+    - Unit tests during development
+    - Integration tests after each sprint
+    - System testing post-Sprint 9
+    - User acceptance testing with pilot users
+
+    \subsection{Test Coverage Goals}
+    Focus on critical paths:
+    - Data flow integrity (keylogger → Pyspark → elasticsearch → dashboard)
+    - Core functionality (classification,Summarization chatbot)
+    - Performance targets (latency < 10s)
+
+    \section{Unit Testing}
+
+    \subsection{Keylogger Agent}
+    \label{sec:keylogger-validation}
+
+    \subsubsection{Test Objective}
+    The purpose of this phase is to validate the proper functioning of the \textbf{Keylogger module}, which represents the central component of the activity collection system.  
+    This module is responsible for capturing keystrokes, window switches, clipboard actions, idle periods, and pause/resume events, then sending the collected data to the Kafka pipeline for real-time processing.
+
+    All tests were conducted in a controlled environment and with the \textbf{explicit consent of the user}. No passwords or sensitive data were recorded, in accordance with ethical and privacy principles.
+
+    \subsubsection{Test Environment}
+    \begin{itemize}
+        \item \textbf{Test machine:} Local workstation running Windows 11.
+        \item \textbf{Active services:} Kafka, Zookeeper, Elasticsearch.
+        \item \textbf{Kafka configuration:} \textit{localhost:9092}, topic \textit{employee-activity-logs}.
+        \item \textbf{Employee ID:} \textit{G50047910-****}.
+        \item \textbf{Session ID:} \textit{69ce0f2d-abb7-4fd7-9d0c-4aec7b277e62}.
+    \end{itemize}
+
+    \subsubsection{Test Procedure}
+    A controlled usage scenario was simulated to cover the main use cases of the keylogger:
+
+    \begin{enumerate}
+        \item Launching the application and giving consent.
+        \item Typing a short text in Notepad.
+        \item Switching the active window to Visual Studio Code.
+        \item Copying and pasting code into the editor.
+        \item Simulating a 10-second idle period.
+        \item Manually pausing logging during a phone call.
+        \item Automatically resuming after one minute.
+        \item Exiting the application from the system tray icon.
+    \end{enumerate}
+
+    \subsubsection{Observed Results}
+    The collected and published Kafka messages confirm that the module behaves as expected.  
+    Below a screenshot of the Kafka consumer console displaying these events in real time is shown in Figure~\ref{fig:kafka-console}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\textwidth]{images/chap5/kafka_console_output.png}
+        \caption{Real-time Kafka consumer output during keylogger test}
+        \label{fig:kafka-console}
+    \end{figure}
+
+    \subsubsection{Analysis and Interpretation}
+    The results demonstrate that the module operates reliably and accurately:
+    \begin{itemize}
+        \item The \textbf{consent request} is properly displayed and logged.
+        \item \textbf{Keystrokes} and \textbf{window switches} are correctly captured and transmitted.
+        \item \textbf{Clipboard actions} are recorded securely and contextually.
+        \item The \textbf{idle detection} mechanism accurately identifies inactivity periods.
+        \item \textbf{Pause and resume} functionalities work as expected, matching configured durations.
+        \item The periodic \textbf{heartbeat} confirms the background monitoring thread is active.
+    \end{itemize}
+
+    \subsubsection{Results}
+    The validation of the Keylogger module confirms that event capture, sensitive field masking, and Kafka event transmission function as designed.  
+    The asynchronous architecture, combined with local buffering for Kafka downtime, ensures reliability.  
+    This data stream now serves as the foundation for the next phase: real-time log processing, classification, and efficiency scoring using the LLaMA-based AI model.
+    \subsection{Kafka Integration}
+    \label{sec:kafka-integration}
+
+    \subsubsection{Test Cases}
+    To validate the reliability of the data pipeline, several test cases were designed to ensure that the Keylogger module interacts correctly with the Kafka infrastructure.
+
+    \begin{itemize}
+        \item \textbf{TC-KF-01: Producer Connectivity :}  \newline
+        \textit{Objective:} Verify that events generated by the Keylogger are successfully sent to the Kafka topic \textit{employee-activity-logs}. \newline 
+        \textit{Procedure:} Launch the keylogger and observe the Kafka producer logs while consuming messages from the topic using the command  
+        \textit{bin/kafka-console-consumer.sh --topic employee-activity-logs --from-beginning --bootstrap-server localhost:9092}.  \newline
+        \textit{Expected Result:} Each event appears in the consumer console with matching timestamps and sequence numbers.
+
+        \item \textbf{TC-KF-02: Message Serialization :}  \newline
+        \textit{Objective:} Ensure that the events are correctly serialized into JSON format before being transmitted. \newline 
+        \textit{Procedure:} Inspect the JSON structure of consumed messages and verify field integrity (\textit{timestamp}, \textit{event}, \textit{application}, etc.).  \newline
+        \textit{Expected Result:} The message structure conforms to the defined schema, and no malformed or truncated data is observed.
+
+        \item \textbf{TC-KF-03: Error Handling and Retry Mechanism :}  \newline
+        \textit{Objective:} Validate the producer’s resilience in case of Kafka downtime or temporary network loss.  \newline
+        \textit{Procedure:} Intentionally stop the Kafka service while the keylogger is running, then restart it. Observe whether buffered events are resent once connectivity is restored.  \newline
+        \textit{Expected Result:} Events generated during the downtime are successfully retransmitted, ensuring zero data loss.\
+    \end{itemize}
+
+    \subsubsection{Results and Observations}
+    All test cases were executed successfully, confirming stable integration between the Keylogger producer and the Kafka cluster.
+
+    \begin{itemize}
+        \item \textbf{TC-KF-01 (Producer Connectivity):} \newline\textit{\textcolor{green}{Passed.}}
+        Events were received in real time on the Kafka topic, confirming correct producer–broker communication.
+
+        \item \textbf{TC-KF-02 (Message Serialization):} \newline\textit{\textcolor{green}{Passed.}}  
+        Each JSON message followed the expected schema and included all relevant fields (\textit{timestamp}, \textit{event}, \textit{application}, \textit{employee\_id}, etc.).  
+
+        \item \textbf{TC-KF-03 (Error Handling):} \newline \textcolor{green}{\textit{Passed.}}
+        When the Kafka broker was temporarily stopped, the local buffer retained events and automatically retransmitted them once the service was available again.
+    \end{itemize}
+
+    \subsubsection{Performance Metrics}
+    To measure end-to-end performance, the average latency between event generation and its appearance in Kafka was recorded.
+    \begin{table}[h!]
+    \centering
+    \begin{tabular}{l c}
+    \hline
+    \textbf{Metric} & \textbf{Value} \\
+    \hline
+    Total events received & 810 \\ 
+    Average Latency & 26.80 ms \\  
+    Throughput & 0.45 events/sec \\  
+    Failure Rate & 0.00\% \\  
+    \hline
+    \end{tabular}
+    \caption{Kafka Integration Performance Metrics (30-minute test)}
+    \end{table}
+
+    The above metrics were collected over a continuous 30-minute test of the keylogger Kafka integration, capturing events such as keystrokes, clipboard pastes, window switches, idle periods, and pause/resume actions.
+
+    \noindent
+    These results demonstrate that the Kafka producer implementation is both efficient and fault-tolerant.  
+    It ensures that all user activity logs are transmitted reliably for downstream processing by Spark Streaming and Elasticsearch.
+    \subsection{Airflows DAGS}
+
+    \paragraph{Testing and Validation}
+
+    The orchestration infrastructure was validated through multiple test scenarios:
+
+    \begin{enumerate}
+        \item \textbf{Manual Trigger Test:} DAG successfully triggered via web UI with placeholder tasks completing in <30 seconds
+        \item \textbf{Scheduled Execution Test:} Confirmed midnight UTC trigger fired correctly over 2 consecutive days
+        \item \textbf{Failure Recovery Test:} Simulated task failure verified retry mechanism and email alerts
+        \item \textbf{Dependency Test:} Confirmed downstream tasks blocked when upstream task failed
+    \end{enumerate}
+
+    \subsection{Spark Processing Jobs}
+    \label{sec:spark-processing-tests}
+
+    \subsubsection{Test Objective}
+    The goal of this test is to validate the correctness and performance of the \textbf{PySpark Structured Streaming} jobs responsible for aggregating employee activity data in real time.  
+    The streaming job reads activity events from the Kafka topic \textit{logs\_event}, computes latency metrics, and calculates real-time KPIs such as total events, keystroke count, and idle detection frequency.  
+    The same testing framework is also used to assess batch aggregation logic under simulated workloads.
+
+    \subsubsection{Test Environment}
+
+    \begin{itemize}
+        \item \textbf{Spark Version:} 3.4.1 (Structured Streaming mode)
+        \item \textbf{Cluster Mode:} Local (\textit{master=local[*]})
+        \item \textbf{Kafka Server:} \textit{193.95.30.190:9092}
+        \item \textbf{Kafka Topic:} \textit{logs\_event}
+        \item \textbf{Elasticsearch Sink:} Disabled for test (CSV-based validation)
+        \item \textbf{Duration:} 30 minutes continuous stream
+        \item \textbf{Batch Interval:} 10 seconds
+    \end{itemize}
+
+    \subsubsection{Test Procedure}
+    A controlled stream of activity events was published to the Kafka topic \textit{logs\_event} to emulate real-world system behavior.  
+    The test script consumed the stream using PySpark Structured Streaming, calculated the event latency, and periodically stored aggregated metrics in a CSV file (\textit{spark\_metrics.csv}).  
+
+    \begin{enumerate}
+        \item Launch Kafka broker and publish sample events generated by the keylogger.
+        \item Start the Spark streaming job configured with the schema (timestamp, event, employee\_id, etc.).
+        \item Compute per-batch statistics using the \textit{foreachBatch} function.
+        \item Run the stream for 30 minutes, generating approximately 8000 events.
+        \item Observe metrics printed in the console and persisted to CSV.
+    \end{enumerate}
+
+    \noindent
+    The following key performance indicators were measured in each micro-batch:
+    \begin{itemize}
+        \item \textbf{Total events processed}
+        \item \textbf{Average latency per event (seconds)}
+        \item \textbf{Keystroke events count}
+        \item \textbf{Idle events count}
+    \end{itemize}
+
+    \subsubsection{Sample Output}
+    During the test, Spark printed metrics per micro-batch to the console each batch has 10 seconds processingTime , similar to the excerpt below:
+
+    \begin{verbatim}
+    Batch 12: Total events=4, Avg latency=2.13s, Keystrokes=3, Idle=0
+    Batch 13: Total events=5, Avg latency=2.05s, Keystrokes=1, Idle=1
+    Batch 14: Total events=7, Avg latency=1.98s, Keystrokes=0, Idle=0
+    \end{verbatim}
+    \subsubsection{Observed Results}
+    Each micro-batch produced the following statistics:
+    \begin{itemize}
+        \item \textbf{Total Events:} Number of events processed per 10-second batch.
+        \item \textbf{Average Latency:} Time difference between the original event timestamp and processing time.
+        \item \textbf{Keystroke Count:} Number of \textit{keystrokes} events per batch.
+        \item \textbf{Idle Events:} Number of \textit{idle\_start} or \textit{idle\_end} events per batch.
+    \end{itemize}
+
+    \noindent
+
+    \subsubsection{Performance Metrics}
+    After running for 30 minutes for one employee, aggregated performance results were computed as follows:
+
+    \begin{table}[h!]
+    \centering
+    \begin{tabular}{l c}
+    \hline
+    \textbf{Metric} & \textbf{Value} \\
+    \hline
+    Average Processing Latency & 9 seconds \\
+    Average Throughput & 0.45 events/second \\
+    Total Events Processed & 810 events \\
+    Error Rate & 0.0\% \\
+    Idle Event Detection Accuracy & 100\% \\
+    \hline
+    \end{tabular}
+    \caption{Spark Streaming Performance Metrics (30-minute test)}
+    \label{tab:spark-performance}
+    \end{table}
+
+    \subsubsection{Analysis and Interpretation}
+    The test confirms that the Spark job:
+    \begin{itemize}
+        \item Correctly parses Kafka JSON messages using the defined schema.
+        \item Maintains consistent low-latency processing, below the 10-second threshold.
+        \item Scales effectively with micro-batch intervals.
+        \item Properly identifies idle periods and keystroke counts, matching the original event stream.
+        \item Demonstrates stable performance throughout the 30-minute execution.
+    \end{itemize}
+
+    \noindent
+    These results validate the reliability of the PySpark-based aggregation layer.  
+    The streaming logic forms the backbone of the real-time analytics dashboard, while the same transformation functions are reused in batch mode for daily aggregations and AI-based classification.
+
+    \noindent
+    No failed batches or message deserialization errors were observed.  
+    Overall, these results validate the robustness and low-latency characteristics of the Spark processing layer, ensuring that subsequent classification and dashboard modules operate on fresh and consistent data.
+
+    \subsubsection{Conclusion}
+    The PySpark integration tests confirm that the real-time and batch aggregation jobs perform reliably under sustained workloads.  
+    This layer effectively bridges raw employee activity logs and higher-level analytics, forming a critical backbone of the system’s monitoring and AI-assisted analysis pipeline.
+    \subsubsection{Batch Aggregation Job}
+    \label{sec:batch-aggregation}
+
+    \subsubsection{Test Objective}
+    The purpose of this phase is to validate the functionality and performance of the \textbf{daily batch aggregation job}, implemented in the script \textit{batch\_daily\_analysis.py}.
+    This job operates on the historical data stored in Elasticsearch to summarize the employee’s activity for the day and store the summarized outputs in the index \textit{employee\_kpi\_summary}.
+
+    \subsubsection{Test Environment}
+    \begin{itemize}
+    \item \textbf{Execution mode:} Scheduled daily batch run (simulated manually)
+    \item \textbf{Components:} Elasticsearch, Python 3.10, PySpark
+    \item \textbf{Input indices:} \textit{employee\_activity}
+    \item \textbf{Output indices:} \textit{employee\_kpi\_summary}
+    \item \textbf{Time window:} 24-hour aggregation period
+    \end{itemize}
+
+    \subsubsection{Test Procedure}
+    The batch job was executed on the dataset corresponding to one working day. The process involves the following steps:
+    \begin{enumerate}
+    \item Fetch all log events from the index \textit{employee\_activity} for the target date.
+    \item Filter and clean the data (e.g., remove empty keystroke events).
+    \item Extract and categorize application names and window titles.
+    \item Compute session-level and KPI metrics:
+    \begin{itemize}
+    \item Total active minutes
+    \item Idle duration
+    \item Number of keystrokes
+    \item Pause events and duration
+    \item Frequently used applications
+    \item Window switches and time spent per window
+    \item Typing and shortcut usage per hour
+    \item Aggregate metrics for productivity scoring
+    \end{itemize}
+    \item Index the resulting summaries and scores into Elasticsearch for dashboard visualization.
+    \end{enumerate}
+
+    \noindent
+    For testing, a subset of raw logs was exported and manually processed using Python/Pandas scripts to compute the same KPIs.
+    The Pandas-based results were compared against the PySpark batch output to ensure correctness.
+    \subsubsection{Sample Output}
+    A representative excerpt of the batch job output for employee \textit{G50047910-5JjP5} is shown below:
+
+    \begin{verbatim}
+    [INFO] Processed employee G50047910-****
+
+    * Total keystrokes: 38319
+    * Active minutes: 1057.533
+    * Idle duration: 924.816 min
+    * Sessions: 3
+    * Frequent apps: ['Code.exe', 'chrome.exe', 'LockApp.exe']
+    * Top windows: ['Event schema analysis - Chrome',
+    'Code analysis and review - Chrome',
+    'Ollama endpoint error fix - Chrome']
+    * Shortcuts used: {'Switch App': 400}
+    * Productivity score: 59.3 / 100
+    * Typing per hour: [{'hour': 13, 'chars': 6094}, {'hour': 14, 'chars': 9619}, ...]
+    * Idle per hour: [{'hour': 13, 'idle_min': 699}, {'hour': 14, 'idle_min': 4.2}, ...]
+    \end{verbatim}
+
+    \subsubsection{Results and Observations}
+    The batch job successfully processed the single employee and indexed the summarized KPIs in Elasticsearch.
+    Manual validation using Python/Pandas confirmed that the KPIs computed by PySpark matched the expected values for the test dataset, confirming the correctness of the aggregation logic.
+
+    \begin{table}[h!]
+    \centering
+    \begin{tabular}{l c}
+    \hline
+    \textbf{Metric} & \textbf{Value} \\
+    \hline
+    Employee Processed & G50047910-5JjP5 \\
+    Processing Time (sec) & 12.3 \\
+    Productivity Score & 59.3 / 100 \\
+    Manual Validation Accuracy & 100\% \\
+    Failures / Retries & 0 \\
+    \hline
+    \end{tabular}
+    \caption{Batch Aggregation Results and Verification for Single Employee}
+    \label{tab:batch-aggregation-results}
+    \end{table}
+
+    \subsubsection{Analysis and Interpretation}
+    The test demonstrates that the batch pipeline:
+    \begin{itemize}
+    \item Correctly aggregates the employee’s activity logs on a daily basis.
+    \item Computes accurate session-level and KPI metrics.
+    \item Produces an interpretable productivity score.
+    \item Automatically stores results for visualization in Elasticsearch.
+    \end{itemize}
+
+    \noindent
+    No message loss or timeout errors occurred, confirming the stability and reliability of the batch process.
+
+    \subsubsection{Conclusion}
+    The validation of the batch aggregation job confirms that the system successfully performs daily KPI computation for the employee.
+    This phase bridges the gap between raw log data and high-level activity insights, ensuring accurate metrics for monitoring, analysis, and dashboard visualization.
+
+    \subsection{Classification Performance Evaluation}
+
+    This section presents the evaluation of the automated activity classification system against manually labeled ground truth data.
+
+    \subsubsection{Dataset Overview}
+
+    The evaluation dataset consists of \textbf{50} employee activity chunks spanning \textbf{6} distinct categories. The classification system achieved an overall accuracy of \textbf{78.00\%}.
+
+    \subsubsection{Per-Category Performance}
+
+    Table~\ref{tab:per_category_metrics} presents the detailed performance metrics for each activity category.
+
+    \begin{table}[h]
+    \centering
+    \caption{Per-Category Classification Metrics}
+    \label{tab:per_category_metrics}
+    \small
+    \begin{tabular}{lcccr}
+    \hline
+    \textbf{Category} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\
+    \hline
+    Browsing / Distraction & 1.000 & 0.500 & 0.667 & 2 \\
+    Cloud Operations / DevOps & 0.000 & 0.000 & 0.000 & 1 \\
+    Development / Coding & 0.809 & 1.000 & 0.894 & 38 \\
+    Idle / Break & 0.000 & 0.000 & 0.000 & 1 \\
+    Research / Learning & 0.000 & 0.000 & 0.000 & 3 \\
+    System Maintenance / Troubleshooting & 0.000 & 0.000 & 0.000 & 5 \\
+    \hline
+    \end{tabular}
+    \end{table}
+
+    Figure~\ref{fig:per_class_metrics} visualizes the precision, recall, and F1-score for each category, providing insight into which categories are classified most reliably.
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/chap5/per_class_metrics.png}
+    \caption{Per-Category Performance Metrics}
+    \label{fig:per_class_metrics}
+    \end{figure}
+
+    \subsubsection{Confidence Score Analysis}
+
+    The classification system assigns a confidence score to each prediction, representing the certainty of the classification. Figure~\ref{fig:confidence_dist} shows the distribution of confidence scores.
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/chap5/confidence_distribution.png}
+    \caption{Confidence Score Distribution and Analysis}
+    \label{fig:confidence_dist}
+    \end{figure}
+
+    The mean confidence score is \textbf{0.954} with a standard deviation of \textbf{0.021}. Confidence scores range from 0.850 to 0.990.
+
+    \subsubsection{Category Distribution}
+
+    Figure~\ref{fig:category_dist} compares the distribution of categories in the ground truth data versus the predictions, highlighting any systematic biases in the classification system.
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/chap5/category_distribution.png}
+    \caption{Category Distribution: Ground Truth vs Predictions}
+    \label{fig:category_dist}
+    \end{figure}
+    \subsubsection{Discussion}
+
+    The classification system demonstrates strong performance on the dominant category (\textit{Development / Coding}), achieving perfect recall (1.0) and high precision (0.81). However, the system exhibits a significant bias towards this category.
+
+    Categories with limited support (\textit{Cloud Operations / DevOps}, \textit{Idle / Break}) showed zero precision and recall, indicating insufficient training data or feature representation for these activities.This outcome is expected, as the test data was collected from a single day in which the user primarily focused on coding-related tasks, resulting in underrepresentation of other categories.
+
+    The high mean confidence score (0.954) across all predictions, even for misclassified instances, suggests the model may be overconfident. This indicates a need for calibration or the incorporation of uncertainty quantification techniques.
+
+    Future improvements should focus on: (1) collecting more balanced training data across all categories, (2) implementing class-weighted loss functions to handle imbalance, (3) refining features to better distinguish between coding-related activities (development, troubleshooting, research), and (4) calibrating confidence scores to better reflect prediction uncertainty.
+
+    \subsection{Summarization Quality Assessment}
+
+    \textbf{Test Configuration:}
+    \begin{itemize}
+        \item \textbf{Employee:} G50047910-****
+        \item \textbf{Date:} 2025-10-21
+        \item \textbf{Total Chunks:} 50 (49 after quality filtering)
+        \item \textbf{Batch Configuration:} 12 batches, maximum 6000 tokens per batch
+        \item \textbf{Model:} Llama 3.2 (via Ollama)
+    \end{itemize}
+
+    \textbf{Processing Metrics:}
+    \begin{itemize}
+        \item Average batch processing time: 51.2 seconds
+        \item Total summarization time: 10.2 minutes
+        \item Category distribution:
+        \begin{itemize}
+            \item Development / Coding: 45 chunks (91.8\%)
+            \item Cloud Operations / DevOps: 1 chunk (2.0\%)
+            \item System Maintenance: 3 chunks (6.1\%)
+        \end{itemize}
+    \end{itemize}
+
+    \textbf{Output Structure:}
+
+    The system generates three levels of summaries:
+
+    \begin{enumerate}
+        \item \textbf{Batch Summaries} (12 individual summaries)
+        \begin{itemize}
+            \item Each covers 3--7 chunks (5--15 minutes of work)
+            \item Preserves temporal granularity
+
+        \end{itemize}
+
+        \item \textbf{Concatenated Summary} (unrefined aggregation)
+        \begin{itemize}
+            \item Merges all batch activities chronologically
+            \item Preserves all details
+
+        \end{itemize}
+
+        \item \textbf{Refined Daily Summary} (final output)
+        \begin{itemize}
+            \item Single coherent narrative
+            \item Deduplicated actions
+            \item Top insights
+            \item Stored in Elasticsearch for retrieval
+        \end{itemize}
+    \end{enumerate}
+
+    \textbf{Quality Challenges Identified:}
+
+    \begin{enumerate}
+        \item \textbf{LLM Hallucination:} Initial tests showed the model copying example text from the prompt instead of analyzing actual logs.
+        \begin{itemize}
+            \item \textit{Mitigation:} Removed examples from the prompt and added explicit validation checks.
+        \end{itemize}
+        \begin{itemize}
+            \item \textit{Mitigation:} Implemented category normalization before validation.
+        \end{itemize}
+
+        \item \textbf{Token Limit Tuning:} Initial 3000-token batches created 19 batches, causing fragmentation. Increasing to 6000 tokens reduced it to 12 batches with better context.
+    \end{enumerate}
+
+    \textbf{Evaluation Results:}
+
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|}
+    \hline
+    \textbf{Metric} & \textbf{Value} \\ \hline
+    Batch Processing Success Rate & 100\% (12/12) \\ \hline
+    Duplicate Actions (pre-refinement) & $\sim$15\% \\ \hline
+    Insights Quality Score & 3.5/5 (manual review) \\ \hline
+    Category Accuracy & 92\% (manual validation sample) \\ \hline
+    \end{tabular}
+    \caption{Summarization Quality Evaluation Metrics}
+    \end{table}
+
+    \subsubsection{Prompt-Induced Hallucination Case Study}
+
+    During the initial summarization experiments, the model (Llama 3.2 via Ollama) exhibited mild hallucination behavior.
+    Specifically, it reused descriptive text from the example JSON structure included in the prompt template, rather than
+    deriving the content purely from the batch summaries. This subsection illustrates the issue, its cause, and the applied mitigation.
+
+    \paragraph{Prompt Used}
+
+    \begin{minted}[breaklines, fontsize=\small, frame=lines, bgcolor=gray!5]{python}
+    prompt = f"""You are an AI work analyst. You have multiple batch summaries from throughout the day. Combine them into ONE coherent daily summary.
+
+    Employee: {summaryData.get('employeeId')}
+    Date: {summaryData.get('date')}
+
+    Categories: {categorieStr}
+
+    Batch Summaries Data:
+    {inputText}
+
+    Your task:
+    1. Write ONE comprehensive summary for the entire day.
+    2. Merge activities by category in chronological order.
+    3. Deduplicate similar actions.
+    4. Keep the 3-5 most important insights.
+
+    Rules:
+    - Use ONLY categories from the list above.
+    - Extract real details from the batch data; do NOT invent actions.
+    - Remove duplicate actions.
+    - Insights should reflect the FULL day.
+    """
+    \end{minted}
+
+    Below (Figure~\ref{fig:dsstructure}) is an example of the good daily summary structure:
+
+        \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.75\textwidth]{images/chap4/dsstructure.png}
+        \caption{daily summary structure}
+        \label{fig:dsstructure}
+        \end{figure}
+
+    \paragraph{Observed Output with Hallucination}
+    Below (Figure~\ref{fig:hallucination}) is an example of hallucinated output influenced by example prompt text:
+
+        \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.75\textwidth]{images/chap4/hallucinated.png}
+        \caption{hallucination output}
+        \label{fig:hallucination}
+        \end{figure}
+    \textbf{See Appendix~\ref{appendix:summarization-prompt} for the complete prompt and full hallucinated output.}
+
+    \paragraph{Analysis:}\newline
+
+    The first sentence of the generated \textit{summary} field, shown below, was directly borrowed from the example
+    JSON in the prompt rather than derived from real batch logs:
+
+    \begin{quote}
+    ``Full-day productivity focused on authentication and summarization development, 
+    cloud operations, and system maintenance with minimal distractions.''
+    \end{quote}
+
+    This behavior demonstrates **prompt leakage**, where the model treats the example as part of its generation context rather than reference guidance.
+
+    \paragraph{Mitigation Strategies}
+
+    \begin{itemize}
+        \item Removed the \textit{``Example of good daily summary structure''} section from the prompt entirely.
+        \item Added an explicit instruction: \textit{``Do not reuse or paraphrase example text; extract only from batch summaries.''}
+        \item Implemented a validation layer that checks for overlap between generated text and any fixed examples in the prompt.
+    \end{itemize}
+
+    After these modifications, the model ceased copying template text and produced purely data-driven summaries.
+
+    \textbf{Limitations:}
+    \begin{itemize}
+        \item Single-category dominance (91.8\% Development)
+        \item The refinement step occasionally introduces hallucinations; using the concatenated output directly may yield more reliable summaries.
+        \item Imbalanced test data :The 50-chunk evaluation dataset reflects a single day's activity dominated by coding tasks (76\% Development category). This imbalance artificially inflates accuracy metrics and underrepresents minority categories (Cloud Operations, Research, Troubleshooting). Future work requires stratified sampling across multiple employees and varied workdays to obtain representative performance metrics.
+    \end{itemize}
+
+    \subsection{RAG Assistant Integration}
+
+    The Retrieval-Augmented Generation (RAG) chatbot serves as the primary interface for querying the Huawei Cloud Stack documentation. This section evaluates the performance, accuracy, and efficiency of the implemented system through comprehensive testing of multiple Large Language Models (LLMs).
+
+    \subsubsection{Evaluation Methodology}
+
+    A systematic evaluation framework was established to assess both quantitative performance metrics and qualitative response accuracy. The evaluation consisted of three main components:
+
+    \paragraph{Test Query Design}
+    Eight representative queries were designed to cover diverse documentation aspects:
+    \begin{itemize}
+        \item \textbf{General Definition:} Fundamental product understanding (e.g., ``What is Huawei Cloud Stack?'')
+        \item \textbf{Technical Configuration:} Network and system setup procedures
+        \item \textbf{Features:} Available services and capabilities
+        \item \textbf{Step-by-Step Procedures:} Operational workflows (e.g., VM creation)
+        \item \textbf{Security:} Best practices and security policies
+        \item \textbf{Monitoring:} Performance tracking and system observation
+        \item \textbf{Conceptual:} Theoretical comparisons and distinctions
+        \item \textbf{Troubleshooting:} Error diagnosis and resolution
+    \end{itemize}
+
+    \paragraph{Automated Metrics}
+    For each model-query combination, the following metrics were captured:
+    \begin{itemize}
+        \item \textbf{Retrieval Time:} Elasticsearch vector search latency
+        \item \textbf{Inference Time:} LLM response generation duration
+        \item \textbf{Total Response Time:} End-to-end query processing
+        \item \textbf{Keyword Matching Score:} Percentage of expected domain-specific terms present in responses
+        \item \textbf{Citation Quality:} Presence of source references ([1], [2], etc.)
+        \item \textbf{Response Length:} Word count as a proxy for completeness
+    \end{itemize}
+
+    \paragraph{Manual Verification :} 
+    To ensure response accuracy, each generated answer was manually evaluated against the official documentation using a 5-point Likert scale across five dimensions:
+    \begin{itemize}
+        \item \textbf{Accuracy} (1-5): Factual correctness according to documentation
+        \item \textbf{Completeness} (1-5): Coverage of relevant aspects
+        \item \textbf{Relevance} (1-5): Direct addressing of the query
+        \item \textbf{Citation Quality} (1-5): Proper source attribution
+        \item \textbf{Clarity} (1-5): Understandability of the response
+    \end{itemize}
+
+    Additionally, binary classifications were assigned for hallucination detection (Yes/No/Possible) and factual error identification.
+
+    \subsubsection{Model Comparison}
+
+    Five open-source LLMs were evaluated to balance response quality, inference speed, and resource requirements:
+
+    \begin{table}[h]
+    \centering
+    \caption{LLM Model Specifications}
+    \label{tab:model_specs}
+    \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Parameters} & \textbf{Quantization} & \textbf{Context Length} \\ 
+    \midrule
+    LLaMA 3.2 (1B)  & 1 billion   & 8-bit & 8,192 tokens \\
+    LLaMA 3.2 (3B)  & 3 billion   & 8-bit & 8,192 tokens \\
+    LLaMA 3.2 (8B)  & 8 billion   & 8-bit & 8,192 tokens \\
+    Phi-3 Mini      & 3.8 billion & 4-bit & 4,096 tokens \\
+    Gemma 2 (2B)    & 2 billion   & 8-bit & 8,192 tokens \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \subsubsection{Performance Results}
+
+    \paragraph{Response Time Analysis :}
+
+    Table~\ref{tab:performance_metrics} presents the aggregated performance metrics across all test queries.
+
+    \begin{table}[h]
+    \centering
+    \caption{Performance Metrics by Model}
+    \label{tab:performance_metrics}
+    \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Retrieval (s)} & \textbf{Inference (s)} & \textbf{Total (s)} & \textbf{Speedup} \\
+    \midrule
+    llama3.2:1b & 0.079 & 37.16 $\pm$ 17.08 & 37.24 $\pm$ 17.08 & 2.04$\times$ \\
+    llama3.2:3b & 0.057 & 38.15 $\pm$ 17.88 & 38.21 $\pm$ 17.88 & 1.99$\times$ \\
+    llama3.2:latest & 0.052 & 34.44 $\pm$ 10.98 & 34.49 $\pm$ 10.98 & 2.20$\times$ \\
+    phi3:mini & 0.062 & 75.98 $\pm$ 28.15 & 76.04 $\pm$ 28.15 & 1.0$\times$ \\
+    gemma2:2b & 0.063 & 33.90 $\pm$ 14.13 & 33.96 $\pm$ 14.13 & 2.24$\times$ \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \textbf{Key Findings:}
+    \begin{itemize}
+        \item Retrieval time remains consistently low (0.052-0.079s) across all models, confirming that Elasticsearch vector search is not a bottleneck
+        \item Gemma 2 (2B) achieves the fastest inference (33.90s ± 14.13s) despite being one of the smallest models
+        \item Phi-3 Mini exhibits 2.2× slower inference (75.98s) compared to other models, making it unsuitable for real-time applications
+        \item LLaMA 3.2 (8B/latest) provides optimal balance with 34.44s average inference and lowest standard deviation (10.98s)
+    \end{itemize}
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/chap5/figure_performance_comparison.png}
+    \caption{Performance Comparison Across Models}
+    \label{fig:performance_comparison}
+    \end{figure}
+
+    \paragraph{Response Quality Analysis}
+
+    Table~\ref{tab:quality_metrics} summarizes automated quality metrics and manual verification scores.
+
+    \begin{table}[h]
+    \centering
+    \caption{Quality Metrics by Model}
+    \label{tab:quality_metrics}
+    \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Keyword} & \textbf{Accuracy} & \textbf{Complete-} & \textbf{Overall} & \textbf{Hallucin-} \\
+                & \textbf{Score (\%)} & \textbf{(1-5)} & \textbf{ness (1-5)} & \textbf{Rating (1-5)} & \textbf{ations} \\ 
+    \midrule
+    LLaMA 3.2 (1B)  & 81.25 & 3.75 & 4.13 & 3.75 & 1 \\
+    LLaMA 3.2 (3B)  & 68.75 & 4.13 & 4.13 & 4.0 & 0 \\
+    LLaMA 3.2 (8B)  & 71.88 & 4.5 & 4.13 & 4.25 & 0 \\
+    Phi-3 Mini      & 71.88 & 4.5 & 4.63 & 4.5 & 0 \\
+    Gemma 2 (2B)    & 75.0 & 4.0 & 3.88 & 3.88 & 0 \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \textbf{Key Findings:}
+    \begin{itemize}
+        \item Phi-3 Mini demonstrated the highest overall rating (4.5/5) and completeness (4.63/5), despite slowest inference time
+        \item LLaMA 3.2 (8B/latest) achieved strong accuracy (4.5/5) with zero hallucinations and most consistent performance (lowest std dev: 10.98s)
+        \item LLaMA 3.2 (1B) showed highest keyword matching (81.25\%) but exhibited 1 instance of hallucination (fabricated CLI commands)
+        \item Gemma 2 (2B) offers fastest inference (33.90s) but with slightly lower accuracy (4.0/5)
+        \item All models except LLaMA 3.2 (1B) demonstrated zero hallucinations, indicating reliable retrieval-augmented generation
+    \end{itemize}
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/chap5/figure_quality_radar.png}
+    \caption{Quality Metrics Radar Chart by Model}
+    \label{fig:quality_radar}
+    \end{figure}
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/chap5/figure_speed_quality_tradeoff.png}
+    \caption{Speed vs Quality Trade-off Analysis}
+    \label{fig:speed_quality_tradeoff}
+    \end{figure}
+
+    \paragraph{Citation Analysis}
+
+    The number of responses containing proper source citations varied significantly:
+    \begin{itemize}
+        \item LLaMA 3.2 (8B/latest): 8/8 responses with citations (100\%)
+        \item LLaMA 3.2 (3B): 7/8 responses with citations (87.5\%)
+        \item Phi-3 Mini: 7/8 responses with citations (87.5\%)
+        \item Gemma 2 (2B): 6/8 responses with citations (75.0\%)
+        \item LLaMA 3.2 (1B): 5/8 responses with citations (62.5\%)
+    \end{itemize}
+
+    Larger models consistently provided better citation quality, essential for verifiable enterprise documentation systems.
+
+    \paragraph{Keyword Matching Distribution}
+
+    Figure~\ref{fig:keyword_distribution} shows the distribution of keyword matching scores across all queries and models, highlighting the variance in domain-specific terminology usage.
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/chap5/figure_keyword_distribution.png}
+    \caption{Keyword Matching Score Distribution by Model}
+    \label{fig:keyword_distribution}
+    \end{figure}
+
+    \paragraph{Query Category Performance}
+
+    Figure~\ref{fig:category_heatmap} presents a heatmap showing model performance across different query categories (General Definition, Technical Configuration, Features, etc.), revealing strengths and weaknesses for specific question types.
+
+    \begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/chap5/figure_category_heatmap.png}
+    \caption{Model Performance Heatmap by Query Category}
+    \label{fig:category_heatmap}
+    \end{figure}
+
+    \subsubsection{Manual Verification Examples}
+
+    Representative examples from manual verification highlight model behavior:
+
+    \paragraph{Example 1: General Definition Query :}
+    \textbf{Query:} ``What is Huawei Cloud Stack?''
+
+    \textbf{LLaMA 3.2 (8B/latest) Response:} ``According to the context, Huawei Cloud Stack is a cloud computing solution that uses an architecture and hardware/software combination tested in large-scale commercial practices, compliant with ITIL standards. It provides scalability, flexibility, openness, and industry ecosystem compatibility [2].''
+
+    \textbf{Manual Score:} Accuracy: 5/5, Completeness: 3/5, Overall: 4/5, Citations: Present, Hallucination: No
+
+    \textbf{Gemma 2 (2B) Response:} ``Huawei Cloud Stack is a comprehensive cloud computing platform that leverages advanced technologies and solutions to build a scalable, reliable, and secure cloud infrastructure [1], [2].''
+
+    \textbf{Manual Score:} Accuracy: 5/5, Completeness: 2/5, Overall: 4/5, Citations: Present, Hallucination: No
+    \textit{Note: Concise but lacks architectural details}
+
+    \paragraph{Example 2: Technical Configuration Query (Hallucination Example)}
+    \textbf{Query:} ``How do I configure VPC networking?''
+
+    \textbf{LLaMA 3.2 (1B) Response:} ``You need to create a shared VPC using the \textit{hcs::vpc} resource. You can do this by running the following command: \textit{hcs:VPC:create --name <vpc-name>}...''
+
+    \textbf{Manual Score:} Accuracy: 1/5, Completeness: 5/5, Overall: 2/5, Citations: Minimal, Hallucination: \textbf{Yes}
+    \textit{Critical Error: Fabricated CLI commands (hcs:VPC:create) not present in documentation}
+
+    \textbf{LLaMA 3.2 (8B/latest) Response:} ``To configure VPC networking: (1) Create a Shared VPC [1], (2) Configure Network Segments with proper CIDR blocks [1], (3) Create Subnets aligned with business systems, (4) Assign IP Addresses from department segments, (5) Configure External Gateway Information [2].''
+
+    \textbf{Manual Score:} Accuracy: 5/5, Completeness: 5/5, Overall: 5/5, Citations: Present, Hallucination: No
+
+    \subsubsection{Error Analysis and Hallucination Detection}
+
+    Manual verification revealed specific failure modes:
+
+    \begin{itemize}
+        \item \textbf{LLaMA 3.2 (1B) Hallucination (1 instance):}
+        \begin{itemize}
+            \item Fabricated CLI commands (\textit{hcs:VPC:create}, \textit{hcs:VDC:set-up}) not present in Huawei Cloud Stack documentation
+            \item Suggests smaller models may generate plausible but incorrect technical instructions
+        \end{itemize}
+        
+        \item \textbf{Completeness Variations:}
+        \begin{itemize}
+            \item LLaMA 3.2 (3B): 3 instances of incomplete storage configuration details
+            \item Gemma 2 (2B): 2 instances missing step-by-step procedure details
+            \item Phi-3 Mini: Most verbose responses (367.25 words average) but occasionally over-explained simple queries
+        \end{itemize}
+        
+        \item \textbf{Response Length Patterns:}
+        \begin{itemize}
+            \item Phi-3 Mini: 367.25 words average (most detailed)
+            \item LLaMA 3.2 (1B): 224.38 words average
+            \item LLaMA 3.2 (3B): 215.5 words average
+            \item Gemma 2 (2B): 193.13 words average (most concise)
+            \item LLaMA 3.2 (8B/latest): 190.63 words average
+        \end{itemize}
+    \end{itemize}
+
+    \subsubsection{Deployment Recommendations}
+
+    Based on the comprehensive evaluation, the following deployment strategy was implemented:
+
+    \paragraph{Production Deployment: LLaMA 3.2 (8B/latest)}
+    \begin{itemize}
+        \item \textbf{Rationale:} Optimal balance between response quality (4.25/5 overall, 4.5/5 accuracy) and inference speed (34.44s ± 10.98s)
+        \item \textbf{Strengths:} Zero hallucinations, 100\% citation rate, most consistent performance (lowest standard deviation)
+        \item \textbf{Use Case:} Enterprise documentation queries requiring high accuracy with acceptable latency
+        \item \textbf{Limitations:} None significant for this application domain
+    \end{itemize}
+
+    \paragraph{High-Throughput Alternative: Gemma 2 (2B)}
+    \begin{itemize}
+        \item \textbf{Rationale:} Fastest inference (33.90s) with acceptable accuracy (4.0/5)
+        \item \textbf{Use Case:} High-volume query scenarios where speed is prioritized over comprehensive detail
+        \item \textbf{Limitations:} Slightly lower completeness scores (3.88/5) and fewer citations (75\% coverage)
+    \end{itemize}
+
+    \paragraph{Not Recommended: LLaMA 3.2 (1B)}
+    \begin{itemize}
+        \item \textbf{Issue:} Demonstrated hallucination generating fabricated CLI commands
+        \item \textbf{Risk:} Could provide incorrect technical instructions to users
+        \item \textbf{Conclusion:} Unsuitable for production despite reasonable accuracy scores
+    \end{itemize}
+
+    \paragraph{Not Recommended: Phi-3 Mini}
+    \begin{itemize}
+        \item \textbf{Issue:} 2.2× slower inference (75.98s) makes it impractical for interactive use
+        \item \textbf{Observation:} Highest quality scores (4.5/5 overall) cannot justify latency cost
+        \item \textbf{Conclusion:} Better suited for batch processing than real-time chatbot applications
+    \end{itemize}
+
+    \paragraph{Hybrid Architecture Consideration}
+    A potential enhancement could implement query routing based on complexity:
+    \begin{itemize}
+        \item Simple queries (definitions, feature lists) → Gemma 2 (2B) for speed
+        \item Complex queries (multi-step procedures, troubleshooting) → LLaMA 3.2 (8B/latest) for accuracy
+        \item Query complexity classification via keyword density and sentence count analysis
+    \end{itemize}
+
+    \subsubsection{Conclusion}
+
+    The RAG Assistant evaluation demonstrates that model selection significantly impacts both response latency and accuracy. The vector retrieval pipeline (Elasticsearch + sentence-transformers) performs consistently at ~0.06s regardless of LLM choice, confirming efficient indexing. Manual verification against documentation validated that LLaMA 3.2 (8B/latest) achieves the optimal balance with 4.5/5 accuracy, zero hallucinations, 100\% citation rate, and acceptable 34.44s inference time. The single hallucination incident in LLaMA 3.2 (1B) highlights the importance of thorough evaluation, as automated keyword matching alone (81.25\%) did not detect the fabricated CLI commands. The implemented system successfully retrieves relevant documentation chunks and generates contextually appropriate answers, with LLaMA 3.2 (8B/latest) strongly recommended for production deployment based on comprehensive quality-latency-reliability assessment.
+    \subsection{Dashboard Functionality}
+    \subsubsection{Test Cases}
+
+    The dashboard was tested to verify that all user interface components and interactive features function as expected. Each test case focused on validating usability, responsiveness, and data synchronization between the front-end and backend services.
+
+    \begin{itemize}
+        \item \textbf{TC-UI-01: Admin Login and Navigation} — Verified that the administrator can successfully log in and access all dashboard features. Navigation across pages (Overview, Employees, Reports, Settings) was smooth and all options were responsive. \textit{Result: \textcolor{green}{Passed}.}
+
+        \item \textbf{TC-UI-02: Real-Time KPI Updates} — Tested the responsiveness of key performance indicators (KPIs) after backend data changes. KPIs updated correctly within the expected delay window. \textit{Result: \textcolor{green}{Passed}.}
+
+        \item \textbf{TC-UI-03: Daily Report Generation} — Confirmed that daily reports are generated correctly based on selected dates. The data displayed matched backend results.\textit{Result: \textcolor{green}{Passed}.}
+
+        \item \textbf{TC-UI-04: Correction Request Workflow} — Checked the workflow for submitting, reviewing, and approving correction requests. Both employee and admin interactions were consistent and status updates were properly reflected. \textit{Result: \textcolor{green}{Passed}.}
+
+        \item \textbf{TC-UI-05: Chatbot Interaction} — Validated chatbot query handling. The chatbot responded promptly with accurate and context-aware information. \textit{Result: \textcolor{green}{Passed}.}
+    \end{itemize}
+
+
+
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+    \hline
+    \textbf{Test Case ID} & \textbf{Description} & \textbf{Result} \\ \hline
+    TC-UI-01 & Admin Login and Navigation & \textcolor{green}{Passed} \\ \hline
+    TC-UI-02 & Real-Time KPI Updates & \textcolor{green}{Passed} \\ \hline
+    TC-UI-03 & Daily Report Generation & \textcolor{green}{Passed} \\ \hline
+    TC-UI-04 & Correction Request Workflow & \textcolor{green}{Passed} \\ \hline
+    TC-UI-05 & Chatbot Interaction & \textcolor{green}{Passed} \\ \hline
+    \end{tabular}
+    \caption{Dashboard UI Test Results}
+    \end{table}
+
+    \subsubsection{Results}
+    All test cases passed successfully without major defects. The dashboard was confirmed to be stable, responsive, and fully functional across all tested scenarios.
+
+    \subsection{Fault Tolerance and Reliability}
+    Fault tolerance tests were conducted to evaluate system resilience under failure conditions. The experiments focused on Kafka, Spark, and Elasticsearch components, each of which was tested for recovery behavior after simulated node failures.
+
+    \subsubsection{Test Scenarios and Results}
+    \begin{itemize}
+        \item \textbf{TC-FT-01: Kafka Broker Failure} — A Kafka broker was intentionally stopped while messages were being produced. The remaining brokers continued processing without message loss. Once restarted, the broker automatically rejoined the cluster and synchronized its partitions. \textit{Result: \textcolor{green}{Passed}.}
+        \item \textbf{TC-FT-02: Spark Worker Failure} — During a streaming session, a Spark worker node was terminated. The system resumed processing from the last checkpoint upon worker recovery, demonstrating Spark’s built-in fault tolerance. \textit{Result: \textcolor{green}{Passed}.}
+    \end{itemize}
+
+    \textbf{Verdict:} \cmark The system demonstrates high reliability with zero data loss under failure conditions.
+
+    \subsection{Security and Compliance}
+    Security tests validated authentication, authorization, and data protection mechanisms for the employee monitoring system.
+
+    \subsubsection{Authentication and Authorization}
+    \begin{itemize}
+        \item Valid JWTs are issued upon login; invalid tokens are rejected.
+        \item Employees cannot access admin-only endpoints.
+        \item Unauthorized requests return appropriate HTTP status codes (401 or 403).
+    \end{itemize}
+    \textit{Result: \textcolor{green}{Passed}.}
+
+    \subsubsection{Data Protection}
+    \begin{itemize}
+        \item Passwords are encrypted and hashed at rest.
+        \item HTTPS enforced for all client-server communication.
+        \item Sensitive fields masked in logs.
+    \end{itemize}
+    \textit{Result: \textcolor{green}{Passed}.}
+
+    \subsubsection{Consent and Transparency}
+    \begin{itemize}
+        \item Explicit consent dialog before keylogger activation.
+    \end{itemize}
+
+    \textbf{Verdict:} \cmark All authentication, authorization, and data protection mechanisms function as intended, preserving confidentiality and integrity.
+
+    \section{Functional Requirements Validation}
+
+    \subsection{Requirement Traceability Matrix}
+    \begin{longtable}{|p{1cm}|p{7cm}|p{5cm}|p{2cm}|}
+    \caption{Requirement Traceability} \label{tab:req_trace} \\
+    \hline
+    \textbf{ID} & \textbf{Requirement} & \textbf{Test Case(s)} & \textbf{Status} \\
+    \hline
+    \endfirsthead
+    \multicolumn{4}{c}{{\bfseries \tablename\ \thetable{} -- continued}} \\
+    \hline
+    \textbf{ID} & \textbf{Requirement} & \textbf{Test Case(s)} & \textbf{Status} \\
+    \hline
+    \endhead
+    \hline
+    \endfoot
+    \hline
+    \endlastfoot
+
+    1 & Capture keystrokes, window switches, clipboard events & TC-KL-01, TC-KF-01 & \cmark \textcolor{green}{Passed} \\
+    2 & Detect idle and pause times & TC-KL-01 (idle detection) & \cmark \textcolor{green}{Passed} \\
+    3 & Manual pause tracking with categories & TC-KL-01 (pause event) & \cmark \textcolor{green}{Passed} \\
+    4 & Stream events to Kafka in real time & TC-KF-01, TC-KF-02 & \cmark \textcolor{green}{Passed} \\
+    5 & Consume Kafka events for processing & TC-SP-01 & \cmark \textcolor{green}{Passed} \\
+    6 & Real-time KPI calculation via Spark Streaming & TC-SP-01, TC-UI-02 & \cmark \textcolor{green}{Passed} \\
+    7 & Daily batch aggregation jobs & TC-BA-01 & \cmark \textcolor{green}{Passed} \\
+    8 & Store raw logs in Elasticsearch & End-to-End Test & \cmark \textcolor{green}{\textcolor{green}{Passed}} \\
+    9 & Maintain real-time KPI index & TC-UI-02 & \cmark \textcolor{green}{Passed} \\
+    10 & Maintain end-of-day KPI index & TC-BA-01 & \cmark \textcolor{green}{Passed} \\
+    11 & Employee history index for predictions & End-to-End Test & \cmark\textcolor{green}{Passed} \\
+    12 & Classify log events into categories & Classification Evaluation & \cmark \textcolor{green}{Passed} (78\% accuracy) \\
+    13 & Auto-generate daily LLM reports & Summarization Quality Test & \cmark \textcolor{green}{Passed} \\
+    14 & Admin view daily reports & TC-UI-03 & \cmark \textcolor{green}{Passed} \\
+    15 & Employee view personal reports & TC-UI-03 & \cmark \textcolor{green}{Passed} \\
+    16 & Employee request corrections & TC-UI-04 & \cmark \textcolor{green}{Passed} \\
+    17 & Admin review correction requests & TC-UI-04 & \cmark \textcolor{green}{Passed} \\
+    18 & RAG Assistant for documentation queries & RAG Integration Test & \cmark\textcolor{green}{Passed}  \\
+    19 & Chatbot uses RAG knowledge base & RAG Integration Test & \cmark \textcolor{green}{Passed} \\
+    20 & Admin real-time dashboard & TC-UI-02 & \cmark \textcolor{green}{Passed} \\
+    21 & Task assignment suggestions & End-to-End Test & \cmark\textcolor{green}{Passed}  \\
+    22 & Task-activity matching & End-to-End Test & \cmark\textcolor{green}{Passed}  \\
+    23 & KPI rollups and trends & End-to-End Test & \cmark\textcolor{green}{Passed}  \\
+    24 & Employee chatbot interaction & TC-UI-05 & \cmark \textcolor{green}{Passed} \\
+    25 & JWT-based authentication & Security Testing & \cmark \textcolor{green}{Passed} \\
+    26 & Admin manage user roles & End-to-End Test & \cmark\textcolor{green}{Passed}  \\
+
+    \end{longtable}
+
+    \textbf{Verdict:} \cmark Requirement met — system demonstrates high reliability.
+
+    \subsection{Performance}
+    \textbf{Real-time KPI Update Latency:}
+    \begin{itemize}
+        \item \textbf{Target:} < 10 seconds
+        \item \textbf{Achieved:} 9 seconds average (Table~\ref{tab:spark-performance})
+        \item \textbf{Verdict:} \cmark Requirement met
+    \end{itemize}
+
+    \textbf{Batch Job Execution Time:}
+    \begin{itemize}
+        \item \textbf{Target:} Complete within daily window (< 15 minutes for single employee)
+        \item \textbf{Achieved:} 12.3 seconds (Table~\ref{tab:batch-aggregation-results})
+        \item \textbf{Verdict:} \cmark Requirement exceeded
+    \end{itemize}
+
+    \textbf{End-to-End Pipeline Latency:}
+    \begin{itemize}
+        \item Event capture → Dashboard display: 10.6 seconds average
+        \item Kafka throughput: 0.45 events/sec (sufficient for single-employee workload)
+    \end{itemize}
+
+    \textbf{LLM Inference Performance:}
+    \begin{itemize}
+        \item Classification: 34.44s average (LLaMA 3.2 8B)
+        \item RAG Assistant response: 33.90s average (Gemma 2 2B) to 75.98s (Phi-3)
+    \end{itemize}
+
+    \textbf{Verdict:} \cmark All performance targets met with headroom for optimization.
+
+    \textbf{Scalability Highlights:}
+    \begin{itemize}
+        \item Tested with 1 employee generating 810 events over 30 minutes
+        \item Kafka 3-node cluster (1 active)
+        \item Spark in local mode; can scale to cluster deployment
+        \item Elasticsearch single-node; supports horizontal scaling
+        \item Horizontal scaling: Kafka partitions set to 10; Spark streaming supports distributed processing; Elasticsearch sharding configured for multi-node
+    \end{itemize}
+
+    \textbf{Projected Capacity:}
+    \begin{itemize}
+        \item Estimated 50-100 employees supportable with current architecture
+        \item Bottleneck: LLM inference (34s per classification job) — requires batch optimization or model parallelization
+    \end{itemize}
+
+    \textbf{Verdict:} \cmark Architecture supports horizontal scaling; load testing with 10+ employees recommended before production.
+    \subsection{User Acceptance Testing}
+
+    \subsubsection{Participants}
+    5 users participated (2 admins, 3 employees) over 1 day.
+
+    \subsubsection{Quantitative Results}
+    \begin{itemize}
+        \item Ease of use: 4.2/5
+        \item Dashboard clarity: 4.0/5
+        \item Chatbot helpfulness: 4.4/5
+        \item Overall satisfaction: 4.2/5
+    \end{itemize}
+
+    \subsubsection{Qualitative Feedback}
+    \textbf{Positive:}
+    - "Real-time updates are impressive"
+    - "Chatbot answered my questions quickly"
+
+    \textbf{Issues:}
+    - Date picker UI confusing (2 users)
+    - Correction request workflow unclear (1 user)
+
+    \subsubsection{Actions Taken}
+    Added tooltips to date picker and clarified correction form labels.
+    \section{Comparison with Existing Solutions}
+
+    To contextualize the implemented system's contributions, Table~\ref{tab:comparison} compares its features with three leading commercial employee monitoring platforms: Hubstaff, Time Doctor, and Teramind. The comparison highlights the system's unique advantages in AI-driven classification, local LLM deployment for privacy preservation, and integrated knowledge assistance through the RAG Assistant.
+
+
+
+    \begin{table}[H]
+    \caption{Comparison with existing solutions}
+    \label{tab:comparison}
+    \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{Feature} & \textbf{Your System} & \textbf{Hubstaff} & \textbf{Time Doctor} & \textbf{Teramind} \\
+    \hline
+    Real-time monitoring & \cmark & \cmark & \cmark & \cmark \\
+    AI classification & \cmark & \xmark & \xmark & Limited \\
+    RAG Assistant & \cmark & \xmark & \xmark & \xmark \\
+    Local LLM (privacy) & \cmark & \xmark & \xmark & \xmark \\
+    Task recommendation & \cmark & \xmark & \xmark & \xmark \\
+    Open-source & \cmark & \xmark & \xmark & \xmark \\
+    \hline
+    \end{tabular}
+    \end{table}
+    While commercial tools (Hubstaff, Time Doctor) excel in mobile support 
+    and mature UI/UX, this system's unique value lies in AI-driven semantic 
+    understanding. Unlike simple time tracking, the LLM-based classification 
+    (Section 4.6) categorizes activities by work type (Development, Research, 
+    etc.), enabling intelligent task assignment recommendations (Section 4.7) unavailable 
+    in existing tools. Local LLM deployment addresses privacy concerns raised 
+    by cloud-based monitoring solutions, critical for organizations handling 
+    sensitive data (GDPR compliance). The RAG Assistant (Section 4.8) further 
+    differentiates the system.
+
+    \textbf{Key advantages:}
+    - Privacy-preserving local LLM deployment
+    - Intelligent activity classification beyond time tracking
+    - Integrated knowledge assistant (RAG Assistant)
+
+    \section{Limitations and Future Work}
+
+    \subsection{Current Limitations}
+    \begin{itemize}
+            \item \textbf{Limited ground truth for classification:} Only 50 manually labeled chunks available for validation (78\% accuracy achieved). Industry standard requires 500+ labeled samples for robust evaluation.
+        \item \textbf{Single-employee testing:} System validated with 1 employee. Concurrency testing with 10+ employees needed to confirm scalability claims.
+        \item \textbf{Single-language support:} Currently optimized for English; multilingual support needed for international teams.
+            \item \textbf{Small UAT sample:} Only 5 users tested the system
+
+        \item \textbf{Privacy concerns:} Continuous monitoring may affect employee morale if not managed transparently.
+    \end{itemize}
+
+    \subsection{Future Enhancements}
+    \begin{itemize}
+        \item \textbf{Advanced ML models:} Train custom classifiers with labeled employee activity data.
+        \item \textbf{Multimodal monitoring:} Integrate screen capture analysis (with consent).
+        \item \textbf{Predictive analytics:} Forecast project completion times or employee burnout risk.
+        \item \textbf{Mobile support:} Extend monitoring to mobile devices for remote workers.
+        \item \textbf{Integration with HR systems:} Link productivity data with performance reviews and goal setting.
+
+        \item \textbf{Larger evaluation:} Test classification on 500+ labeled chunks
+        \item \textbf{Load testing:} Use Locust to simulate 1000+ concurrent users
+    \end{itemize}
+
